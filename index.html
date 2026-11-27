@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OtoRezerv Pro - Rent A Car & Araç Kiralama Yönetimi</title>
+  
+  <!-- PWA & Mobil Meta -->
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+  <!-- Tailwind CSS & FontAwesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Özel Stiller -->
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .active-tab {
+      background-color: #1e40af !important;
+      color: #ffffff !important;
+    }
+    .active-tab i {
+      color: #ffffff !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-24 md:pb-10 min-h-screen">
+
+  <!-- ============================================================== -->
+  <!-- ÜST BAŞLIK (HEADER)                                            -->
+  <!-- ============================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Logo ve İşletme Adı -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-900 text-white flex items-center justify-center font-black text-lg shadow-md shadow-blue-900/20">
+          <i class="fa-solid fa-car-side"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-black text-slate-900 leading-tight business-name-text">Asil Rent A Car</h1>
+          <div class="flex items-center gap-2">
+            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Kontrol ediliyor...
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Masaüstü Navigasyon Butonları -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-semibold">
+        <button data-tab-target="dashboard" class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 active-tab">
+          <i class="fa-solid fa-chart-pie"></i> Özet
+        </button>
+        <button data-tab-target="reservations" class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-key"></i> Kiralamalar
+        </button>
+        <button data-tab-target="vehicles" class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-car"></i> Araç Filosu
+        </button>
+        <button data-tab-target="customers" class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-id-card"></i> Müşteriler
+        </button>
+        <button data-tab-target="finance" class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wallet"></i> Kasa & Gelir
+        </button>
+        <button data-tab-target="settings" class="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-gear"></i> Ayarlar
+        </button>
+      </nav>
+
+      <!-- Hızlı Yeni Kiralama & Telefon Bağlantı Butonları -->
+      <div class="flex items-center gap-2">
+        <button onclick="app.openPhoneConnectModal()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95" title="Telefondan Bağlan (QR Kod)">
+          <i class="fa-solid fa-mobile-screen-button text-sm text-emerald-600"></i>
+          <span class="hidden sm:inline">Telefondan Bağlan</span>
+        </button>
+        <button onclick="app.openNewReservationModal()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-md shadow-blue-700/25 flex items-center gap-1.5 transition active:scale-95">
+          <i class="fa-solid fa-plus text-xs"></i> <span>Araç Kirala</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ============================================================== -->
+  <!-- ANA İÇERİK ALANI                                              -->
+  <!-- ============================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+    <!-- 1. SEKME: DASHBOARD / ÖZET -->
+    <section id="tab-content-dashboard" class="space-y-6">
+      
+      <!-- Hoşgeldiniz Banner'ı & Tarih -->
+      <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-3xl p-6 text-white shadow-xl shadow-blue-950/15 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-bold text-blue-300">Rent A Car Yönetim Paneli</span>
+          <h2 class="text-2xl font-black mt-1">Filo ve Rezervasyon Durumu</h2>
+          <p class="text-xs md:text-sm text-blue-100 mt-1" id="current-date-display">Tarih yükleniyor...</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="app.openNewReservationModal()" class="px-4 py-2.5 bg-white text-blue-900 rounded-xl text-xs font-extrabold hover:bg-blue-50 shadow-sm flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-key"></i> Yeni Kiralama Aç
+          </button>
+          <button onclick="app.openNewVehicleModal()" class="px-4 py-2.5 bg-blue-700/50 hover:bg-blue-700/70 border border-blue-400/30 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-car-tunnel"></i> Araç Ekle
+          </button>
+          <button onclick="app.openNewCustomerModal()" class="px-4 py-2.5 bg-blue-700/50 hover:bg-blue-700/70 border border-blue-400/30 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-user-plus"></i> Müşteri Ekle
+          </button>
+        </div>
+      </div>
+
+      <!-- Filo Durum Kartları -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold text-slate-500">Kirada Olan Araçlar</span>
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-car"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-blue-700" id="stat-rented-vehicles">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Müşteride aktif çalışanlar</div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold text-slate-500">Boşta / Müsait Araçlar</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-emerald-600" id="stat-available-vehicles">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Hemen kiralanabilir durumda</div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold text-slate-500">Bugün Teslim Edilecek</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-amber-600" id="stat-today-pickups">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Bugün çıkış yapacak araçlar</div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold text-slate-500">Bugün İade Alınacak</span>
+            <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-arrow-down-left-and-up-right-to-center"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-purple-600" id="stat-today-dropoffs">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Bugün dönecek araçlar</div>
+        </div>
+      </div>
+
+      <!-- Finansal Hızlı Göstergeler -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Toplam Kira Cirosu</div>
+            <div class="text-xl font-black text-slate-900 mt-1" id="stat-total-ciro">0 ₺</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-base">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Tahsil Edilen (Peşin + Kapora)</div>
+            <div class="text-xl font-black text-emerald-600 mt-1" id="stat-collected-sum">0 ₺</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Teslimde Alınacak Kalan</div>
+            <div class="text-xl font-black text-rose-600 mt-1" id="stat-remaining-sum">0 ₺</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Günün Araç Hareketleri (Teslim ve İadeler) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Günün Araç Hareketleri (Teslim & İade)</h3>
+            <p class="text-xs text-slate-500">Bugün müşteriye verilecek ve teslim alınacak araçlar</p>
+          </div>
+          <button onclick="app.setTab('reservations')" class="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1">
+            Tüm Kiralamalar <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
+
+        <div id="dashboard-today-list" class="space-y-3">
+          <!-- app.js renderDashboard dolduracak -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 2. SEKME: KİRALAMALAR & REZERVASYONLAR -->
+    <section id="tab-content-reservations" class="hidden space-y-4">
+      
+      <!-- Arama ve Filtreleme -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input type="text" id="res-search-input" placeholder="Plaka, müşteri adı, telefon veya TC no ara..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="app.exportToCSV()" title="Excel / CSV Olarak İndir" class="px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-file-excel"></i> Excel İndir
+            </button>
+            <button onclick="app.openNewReservationModal()" class="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+              <i class="fa-solid fa-plus"></i> Araç Kirala
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100 text-xs">
+          <div class="flex items-center gap-1.5 text-slate-500 font-semibold mr-1">
+            <i class="fa-solid fa-filter"></i> Filtrele:
+          </div>
+          
+          <select id="res-filter-status" class="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none">
+            <option value="all">Tüm Durumlar</option>
+            <option value="active">Kirada (Aktif)</option>
+            <option value="reserved">Gelecek Rezervasyonlar</option>
+            <option value="completed">İade Alınanlar (Tamamlanan)</option>
+            <option value="cancelled">İptaller</option>
+          </select>
+
+          <div class="ml-auto text-xs font-bold text-slate-400" id="res-filter-count">
+            0 Kiralama
+          </div>
+        </div>
+      </div>
+
+      <!-- Kiralama Listesi -->
+      <div id="reservations-list-container" class="space-y-3">
+        <!-- Dinamik liste app.js üzerinden yüklenecek -->
+      </div>
+
+    </section>
+
+    <!-- 3. SEKME: ARAÇ FİLOSU YÖNETİMİ -->
+    <section id="tab-content-vehicles" class="hidden space-y-4">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div>
+          <h3 class="text-base font-black text-slate-900">Araç Filomuz</h3>
+          <p class="text-xs text-slate-500">Kiraya verilen araçlar, plakalar ve müsaitlik durumları</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 mr-2" id="veh-total-count">0 Araç</span>
+          <button onclick="app.openNewVehicleModal()" class="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i> Yeni Araç Ekle
+          </button>
+        </div>
+      </div>
+
+      <!-- Araç Kartları Izgarası -->
+      <div id="vehicles-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- app.js renderVehiclesList dolduracak -->
+      </div>
+
+    </section>
+
+    <!-- 4. SEKME: MÜŞTERİ REHBERİ (CRM & EHLİYET/TC) -->
+    <section id="tab-content-customers" class="hidden space-y-4">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+          <input type="text" id="customer-search-input" placeholder="Müşteri adı, telefon veya T.C. kimlik ara..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 mr-2" id="cust-total-count">0 Müşteri</span>
+          <button onclick="app.openNewCustomerModal()" class="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-user-plus"></i> Yeni Müşteri
+          </button>
+        </div>
+      </div>
+
+      <!-- Rent A Car CRM Bilgi Notu -->
+      <div class="bg-blue-50 border border-blue-200/60 rounded-2xl p-4 flex items-start gap-3 text-xs text-blue-900">
+        <i class="fa-solid fa-circle-info text-blue-700 text-base shrink-0 mt-0.5"></i>
+        <div>
+          <strong class="font-bold">Otomatik Müşteri Kaydı:</strong> Herhangi bir araç kiralama veya rezervasyon açtığınızda müşteri adı, telefonu, T.C. kimlik numarası ve notları <strong>otomatik olarak bu rehbere kaydedilir</strong>. Bir sonraki kiralamada ismi veya telefonu yazdığınız anda tüm bilgiler tek dokunuşla ekrana gelir.
+        </div>
+      </div>
+
+      <!-- Müşteri Kartları -->
+      <div id="customers-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- app.js renderCustomersList dolduracak -->
+      </div>
+
+    </section>
+
+    <!-- 5. SEKME: KASA & FİNANS -->
+    <section id="tab-content-finance" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Toplam Kira Cirosu</div>
+          <div class="text-2xl font-black text-slate-900 mt-2" id="fin-total-ciro">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1">İptal olmayan tüm kiralamalar</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-600">Tahsil Edilen Tutar</div>
+          <div class="text-2xl font-black text-emerald-600 mt-2" id="fin-total-tahsilat">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1">Kasaya giren peşinat & kaporalar</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-600">Teslimde Alınacak Kalan</div>
+          <div class="text-2xl font-black text-rose-600 mt-2" id="fin-total-alacak">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1">Araç tesliminde ödenecek bakiye</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-600">Depozito / Teminatlar</div>
+          <div class="text-2xl font-black text-amber-600 mt-2" id="fin-total-depozito">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1">Bloke veya emanetteki teminatlar</div>
+        </div>
+      </div>
+
+      <!-- Ödeme Türü Dağılımı -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <h4 class="font-extrabold text-slate-900 text-sm">Tahsilat Yöntemleri</h4>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500 font-semibold mb-1"><i class="fa-solid fa-money-bill-wave text-emerald-500 mr-1"></i> Nakit</div>
+            <div class="text-base font-extrabold text-slate-900" id="fin-nakit-sum">0 ₺</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500 font-semibold mb-1"><i class="fa-solid fa-credit-card text-blue-500 mr-1"></i> Kredi Kartı</div>
+            <div class="text-base font-extrabold text-slate-900" id="fin-kart-sum">0 ₺</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500 font-semibold mb-1"><i class="fa-solid fa-building-columns text-purple-500 mr-1"></i> Havale / EFT</div>
+            <div class="text-base font-extrabold text-slate-900" id="fin-havale-sum">0 ₺</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bakiye Borcu Kalanlar -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+        <h4 class="font-extrabold text-slate-900 text-base">Tahsil Edilmeyi Bekleyen Kalan Bakiyeler</h4>
+        <div id="finance-debt-list" class="space-y-2 pt-2">
+          <!-- Dinamik içerik -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 6. SEKME: AYARLAR & SENKRONİZASYON -->
+    <section id="tab-content-settings" class="hidden space-y-6">
+      
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900 mb-1">Rent A Car Firma Bilgileri & Sözleşme Ayarları</h3>
+        <p class="text-xs text-slate-500 mb-5">Sözleşmelerde, makbuzlarda ve WhatsApp bildirimlerinde görünecek firma bilgileriniz</p>
+
+        <form id="settings-form" onsubmit="app.saveSettingsForm(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rent A Car Firma Adı</label>
+              <input type="text" id="setting-biz-name" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="Örn: Asil Rent A Car">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">İletişim / Rezervasyon Telefonu</label>
+              <input type="text" id="setting-biz-phone" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="Örn: 0532 555 4433">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ofis Adresi</label>
+              <input type="text" id="setting-biz-address" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="Havalimanı Cad. No:1">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Para Birimi</label>
+              <input type="text" id="setting-currency" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="₺">
+            </div>
+          </div>
+
+          <!-- Teslimat Noktaları -->
+          <div class="pt-4 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700 mb-2">Teslim ve İade Noktaları (Lokasyonlar)</label>
+            <div id="settings-locations-list" class="flex flex-wrap gap-2 mb-3">
+              <!-- Dinamik etiketler -->
+            </div>
+            <div class="flex gap-2 max-w-md">
+              <input type="text" id="new-location-input" placeholder="Yeni teslim noktası (Örn: Havalimanı Dış Hatlar)" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+              <button type="button" onclick="app.addCustomLocation()" class="px-3.5 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold hover:bg-slate-700 transition">Ekle</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sözleşme Alt Şartları & Taahhütname Notu</label>
+            <textarea id="setting-terms" rows="2" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="Trafik cezaları ve HGS kiracıya aittir."></textarea>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-700/20 transition">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Ayarları Kaydet
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Telefon & Bilgisayar Senkronizasyon Kılavuzu -->
+      <div class="bg-gradient-to-br from-blue-900 to-indigo-950 p-6 rounded-2xl text-white shadow-sm">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-mobile-screen"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-extrabold">Telefonda ve Bilgisayarda Aynı Anda Canlı Kullanım</h4>
+            <p class="text-xs text-blue-200 mt-1 leading-relaxed">
+              Rent A Car programınızı hem ofisteki bilgisayarda hem de araç teslimindeyken telefonunuzda kesintisiz kullanabilirsiniz:
+            </p>
+            <ol class="list-decimal list-inside text-xs text-blue-100 mt-2 space-y-1.5 font-medium">
+              <li>Bilgisayarınızda klasördeki <strong>Baslat.bat</strong> dosyasını açın.</li>
+              <li>Açılan ekrandaki telefon adresini (Örn: <code class="bg-black/40 px-2 py-0.5 rounded text-amber-300 font-mono font-bold">http://192.168.1.221:5000</code>) telefonunuzun tarayıcısına yazın.</li>
+              <li>Telefonunuz ve bilgisayarınız aynı Wi-Fi ağına bağlıyken tüm araç, müşteri ve kiralama kayıtları <strong>anında ortak olarak kaydedilir</strong>.</li>
+              <li><strong>PWA:</strong> Telefon tarayıcısından <em>"Ana Ekrana Ekle"</em> diyerek bir mobil uygulama gibi kullanabilirsiniz.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yedekleme & Excel -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <h4 class="font-extrabold text-slate-900 text-base mb-1">Veri Yedekleme ve Dışa Aktarma</h4>
+        <p class="text-xs text-slate-500 mb-4">Filo ve kiralama verilerinizi bilgisayarınıza yedekleyin veya Excel'e aktarın.</p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="app.exportBackupJSON()" class="px-4 py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-download"></i> Tam Filo & Kiralama Yedeği (JSON)
+          </button>
+          
+          <label class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer transition border border-slate-200">
+            <i class="fa-solid fa-upload"></i> Yedekten Geri Yükle
+            <input type="file" accept=".json" onchange="app.importBackupJSON(event)" class="hidden">
+          </label>
+
+          <button onclick="app.exportToCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-file-csv"></i> Excel (CSV) İndir
+          </button>
+
+          <button onclick="app.resetAllData()" class="ml-auto px-4 py-2.5 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> Tüm Verileri Sıfırla
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================== -->
+  <!-- MOBİL ALT MENÜ (BOTTOM NAVIGATION BAR)                        -->
+  <!-- ============================================================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-slate-200 z-40 mobile-nav-shadow px-2 py-2 flex items-center justify-around">
+    <button data-tab-target="dashboard" class="flex flex-col items-center justify-center p-1.5 rounded-xl text-slate-500 active-tab">
+      <i class="fa-solid fa-chart-pie text-base"></i>
+      <span class="text-[10px] font-bold mt-1">Özet</span>
+    </button>
+    <button data-tab-target="reservations" class="flex flex-col items-center justify-center p-1.5 rounded-xl text-slate-500">
+      <i class="fa-solid fa-key text-base"></i>
+      <span class="text-[10px] font-bold mt-1">Kirala</span>
+    </button>
+    
+    <!-- Ortadaki Büyük Buton -->
+    <button onclick="app.openNewReservationModal()" class="w-12 h-12 -mt-5 rounded-full bg-blue-700 text-white shadow-lg shadow-blue-700/40 flex items-center justify-center text-lg active:scale-95 transition">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <button data-tab-target="vehicles" class="flex flex-col items-center justify-center p-1.5 rounded-xl text-slate-500">
+      <i class="fa-solid fa-car text-base"></i>
+      <span class="text-[10px] font-bold mt-1">Filo</span>
+    </button>
+    <button data-tab-target="customers" class="flex flex-col items-center justify-center p-1.5 rounded-xl text-slate-500">
+      <i class="fa-solid fa-id-card text-base"></i>
+      <span class="text-[10px] font-bold mt-1">Müşteri</span>
+    </button>
+    <button data-tab-target="settings" class="flex flex-col items-center justify-center p-1.5 rounded-xl text-slate-500">
+      <i class="fa-solid fa-gear text-base"></i>
+      <span class="text-[10px] font-bold mt-1">Ayar</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: YENİ ARAÇ KİRALAMA & REZERVASYON FORMU                 -->
+  <!-- ============================================================== -->
+  <div id="reservation-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-3xl my-auto overflow-hidden">
+      
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <h3 class="font-extrabold text-base" id="res-modal-title">Yeni Araç Kiralama & Rezervasyon</h3>
+        </div>
+        <button onclick="app.closeReservationModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="reservation-form" onsubmit="app.saveReservationForm(event)" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        
+        <!-- BÖLÜM 1: MÜŞTERİ BİLGİLERİ (OTOMATİK DOLDURMA & KAYIT) -->
+        <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-4 space-y-3 relative">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5 text-xs font-black text-blue-950 uppercase tracking-wide">
+              <i class="fa-solid fa-user-check text-blue-700"></i> Müşteri Bilgileri
+            </div>
+            <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+              Otomatik Kaydedilir & Hatırlanır
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 relative" id="cust-autocomplete-container">
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Müşteri Adı Soyadı *</label>
+              <input type="text" id="form-cust-name" required placeholder="İsim yazın..." oninput="app.handleCustomerInput('name')" autocomplete="off" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+            </div>
+
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Telefon Numarası *</label>
+              <input type="tel" id="form-cust-phone" required placeholder="05XX XXX XX XX" oninput="app.handleCustomerInput('phone')" autocomplete="off" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+            </div>
+
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-700 mb-1">T.C. Kimlik / Pasaport No</label>
+              <input type="text" id="form-cust-tc" placeholder="11 haneli T.C. No" oninput="app.handleCustomerInput('tc')" autocomplete="off" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+            </div>
+
+            <!-- Autocomplete Açılır Kutusu -->
+            <div id="cust-autocomplete-dropdown" class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-2xl autocomplete-dropdown z-30 hidden shadow-xl">
+              <!-- Dinamik eşleşmeler -->
+            </div>
+          </div>
+          <p class="text-[11px] text-blue-800/80 italic">İsim, telefon veya T.C. yazmaya başladığınızda eski müşteriler anında listelenir. Yeni müşteri bilgisi girildiğinde otomatik rehbere eklenir.</p>
+        </div>
+
+        <!-- BÖLÜM 2: ARAÇ VE KİRALAMA TARİHLERİ -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-1.5 text-xs font-black text-slate-800 uppercase tracking-wide">
+            <i class="fa-solid fa-car text-blue-700"></i> Araç Seçimi ve Kiralama Zamanı
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kiralanacak Araç *</label>
+            <select id="form-res-vehicle" required onchange="app.onVehicleSelectChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+              <!-- Dinamik araçlar -->
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+            <div>
+              <label class="block text-xs font-bold text-emerald-800 mb-1"><i class="fa-solid fa-calendar-check mr-1"></i> Alış Tarihi & Saati *</label>
+              <input type="date" id="form-res-pickup-date" required onchange="app.calculateRentalFees()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold mb-1.5">
+              <input type="time" id="form-res-pickup-time" value="10:00" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-rose-800 mb-1"><i class="fa-solid fa-calendar-xmark mr-1"></i> İade Tarihi & Saati *</label>
+              <input type="date" id="form-res-dropoff-date" required onchange="app.calculateRentalFees()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold mb-1.5">
+              <input type="time" id="form-res-dropoff-time" value="10:00" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alış & İade Noktası</label>
+              <select id="form-res-pickup-loc" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold mb-1.5">
+                <!-- Dinamik -->
+              </select>
+              <select id="form-res-dropoff-loc" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold">
+                <!-- Dinamik -->
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Teslim Kilometresi</label>
+              <input type="number" id="form-res-pickup-km" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Yakıt Durumu</label>
+              <select id="form-res-fuel" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+                <option value="Dolu">Dolu Depo</option>
+                <option value="Yarım">Yarım Depo</option>
+                <option value="Çeyrek">Çeyrek Depo</option>
+                <option value="Işık Yanıyor">Işık Yanıyor (Minimum)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kiralama Durumu</label>
+              <select id="form-res-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+                <option value="active">Kirada (Şu An Aktif)</option>
+                <option value="reserved">Gelecek Rezerve</option>
+                <option value="completed">İade Alındı (Tamamlandı)</option>
+                <option value="cancelled">İptal Edildi</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- BÖLÜM 3: REZERVE VE ÜCRET BİLGİLERİ (İSTENEN ÖZEL BÖLÜM) -->
+        <div class="bg-amber-50/70 border border-amber-300/80 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5 text-xs font-black text-amber-950 uppercase tracking-wide">
+              <i class="fa-solid fa-coins text-amber-600"></i> Rezerve ve Ücret Bilgileri
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="app.setFullPayment()" class="px-2 py-1 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[10px] font-bold">Tamamı Ödendi</button>
+              <button type="button" onclick="app.setDepositPercent(30)" class="px-2 py-1 bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-[10px] font-bold">%30 Kapora</button>
+              <button type="button" onclick="app.setNoPayment()" class="px-2 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-[10px] font-bold">Teslimatta</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Toplam Gün</label>
+              <input type="number" id="form-res-days" min="1" value="1" oninput="app.calculateRentalFees()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Günlük Ücret (₺)</label>
+              <input type="number" id="form-res-daily-rate" step="any" min="0" oninput="app.calculateRentalFees()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Ek Hizmet / Kasko (₺)</label>
+              <input type="number" id="form-res-extra-fees" step="any" min="0" value="0" oninput="app.calculateRentalFees()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-900 mb-1">Toplam Kira Ücreti (₺)</label>
+              <input type="number" id="form-res-total" step="any" min="0" class="w-full px-3 py-2 bg-white border-2 border-blue-600 rounded-xl text-base font-black text-blue-700">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Depozito / Teminat (₺)</label>
+              <input type="number" id="form-res-deposit" step="any" min="0" placeholder="0" class="w-full px-3.5 py-2 bg-white border border-amber-300 rounded-xl text-sm font-extrabold text-amber-900">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-emerald-800 mb-1"><i class="fa-solid fa-hand-holding-dollar mr-1"></i> Alınan Kapora / Ön Ödeme (₺)</label>
+              <input type="number" id="form-res-paid" step="any" min="0" placeholder="0" oninput="app.calculateRentalFees()" class="w-full px-3.5 py-2 bg-white border border-emerald-300 rounded-xl text-sm font-extrabold text-emerald-700">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-rose-800 mb-1"><i class="fa-solid fa-clock mr-1"></i> Teslimde Kalan Bakiye (₺)</label>
+              <input type="number" id="form-res-remaining" readonly class="w-full px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-black text-rose-600 cursor-not-allowed">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ödeme Durumu</label>
+              <select id="form-res-payment-status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                <option value="paid">Tamamı Ödendi</option>
+                <option value="partial">Kapora Alındı (Kalan Var)</option>
+                <option value="unpaid">Ödeme Alınmadı (Teslimatta)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ödeme Yöntemi</label>
+              <select id="form-res-payment-method" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                <option value="Kredi Kartı">Kredi Kartı</option>
+                <option value="Nakit">Nakit</option>
+                <option value="Havale / EFT">Havale / EFT</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Özel İstekler / Ek Sürücü / Notlar</label>
+          <textarea id="form-res-notes" rows="2" placeholder="Örn: Bebek koltuğu talep edildi, 2. sürücü: Ahmet Demir (Ehliyet: 12345)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" onclick="app.closeReservationModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Vazgeç</button>
+          <button type="submit" class="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold shadow-lg shadow-blue-700/25 transition flex items-center gap-2">
+            <i class="fa-solid fa-check"></i> Kiralama Kaydını Tamamla
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: YENİ ARAÇ (FİLO) FORMU                                 -->
+  <!-- ============================================================== -->
+  <div id="vehicle-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base" id="vehicle-modal-title">Yeni Araç Ekle</h3>
+        <button onclick="app.closeVehicleModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="vehicle-form" onsubmit="app.saveVehicleForm(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Araç Plakası *</label>
+            <input type="text" id="form-veh-plate" required placeholder="34 ABC 123" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold uppercase">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Model Yılı</label>
+            <input type="number" id="form-veh-year" value="2024" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Marka *</label>
+            <input type="text" id="form-veh-brand" required placeholder="Renault, Fiat, vb." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Model / Paket *</label>
+            <input type="text" id="form-veh-model" required placeholder="Megane 1.3 TCe" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Vites Türü</label>
+            <select id="form-veh-transmission" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+              <option value="Otomatik">Otomatik Vites</option>
+              <option value="Manuel">Manuel Vites</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Yakıt Türü</label>
+            <select id="form-veh-fuel" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+              <option value="Benzin">Benzin</option>
+              <option value="Dizel">Dizel</option>
+              <option value="Hibrit">Hibrit</option>
+              <option value="Elektrik">Elektrik</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Günlük Kira Fiyatı (₺) *</label>
+            <input type="number" id="form-veh-price" step="any" min="0" required placeholder="1200" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-blue-700">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Güncel Kilometre</label>
+            <input type="number" id="form-veh-km" min="0" placeholder="45000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Durum</label>
+          <select id="form-veh-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+            <option value="available">Müsait / Boşta</option>
+            <option value="rented">Kirada</option>
+            <option value="maintenance">Bakımda / Serviste</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Araç Notu / Aksesuar / Hasar Bilgisi</label>
+          <textarea id="form-veh-notes" rows="2" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="app.closeVehicleModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Vazgeç</button>
+          <button type="submit" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow">Aracı Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: YENİ MÜŞTERİ FORMU                                     -->
+  <!-- ============================================================== -->
+  <div id="customer-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-md my-auto overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base" id="cust-modal-title">Yeni Müşteri Ekle</h3>
+        <button onclick="app.closeCustomerModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="customer-form" onsubmit="app.saveCustomerForm(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Müşteri Adı Soyadı *</label>
+          <input type="text" id="edit-cust-name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Telefon Numarası *</label>
+          <input type="tel" id="edit-cust-phone" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">T.C. Kimlik / Pasaport</label>
+            <input type="text" id="edit-cust-tc" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ehliyet No / Sınıf</label>
+            <input type="text" id="edit-cust-license" placeholder="B Sınıfı - No" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">E-Posta (Opsiyonel)</label>
+          <input type="email" id="edit-cust-email" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Müşteri Notu</label>
+          <textarea id="edit-cust-notes" rows="2" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="app.closeCustomerModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Vazgeç</button>
+          <button type="submit" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: RESMİ ARAÇ KİRALAMA SÖZLEŞMESİ & TESLİM TUTANAĞI      -->
+  <!-- ============================================================== -->
+  <div id="contract-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+      
+      <!-- Yazdırılabilir Sözleşme Alanı -->
+      <div id="printable-receipt" class="p-8 text-slate-900 bg-white space-y-4">
+        
+        <div class="text-center pb-4 border-b-2 border-slate-900">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500">Kiralama Kayıt: <strong id="contract-no">#</strong></span>
+            <span class="text-xs font-bold text-slate-500">Tarih: <span id="contract-date"></span></span>
+          </div>
+          <h2 class="text-xl font-black tracking-tight uppercase" id="contract-biz-name">Asil Rent A Car</h2>
+          <div class="text-xs text-slate-600" id="contract-biz-phone"></div>
+          <div class="text-xs text-slate-500" id="contract-biz-address"></div>
+          <div class="mt-2 inline-block px-3 py-1 bg-slate-900 text-white rounded text-xs font-black tracking-wider">
+            ARAÇ KİRALAMA VE TESLİM - TESELLÜM PROTOKOLÜ
+          </div>
+        </div>
+
+        <!-- Kiracı & Araç Tablosu -->
+        <div class="grid grid-cols-2 gap-4 text-xs border-b border-slate-200 pb-4">
+          <div class="space-y-1.5">
+            <div class="font-black text-slate-900 uppercase text-[11px] mb-1">1. KİRACI (SÜRÜCÜ) BİLGİLERİ</div>
+            <div><span class="text-slate-500">Adı Soyadı:</span> <strong id="contract-cust-name"></strong></div>
+            <div><span class="text-slate-500">Telefon:</span> <span id="contract-cust-phone"></span></div>
+            <div><span class="text-slate-500">T.C. Kimlik / Pasaport:</span> <span id="contract-cust-tc"></span></div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-black text-slate-900 uppercase text-[11px] mb-1">2. ARAÇ BİLGİLERİ</div>
+            <div><span class="text-slate-500">Plaka:</span> <strong id="contract-plate" class="text-sm text-blue-800"></strong></div>
+            <div><span class="text-slate-500">Marka / Model:</span> <span id="contract-vehicle-name"></span></div>
+            <div><span class="text-slate-500">Çıkış Km / Yakıt:</span> <span id="contract-pickup-km"></span> / <span id="contract-fuel"></span></div>
+          </div>
+        </div>
+
+        <!-- Kiralama & Ücret Tablosu -->
+        <div class="text-xs space-y-2 border-b border-slate-200 pb-4">
+          <div class="font-black text-slate-900 uppercase text-[11px]">3. KİRALAMA & ÜCRET DETAYLARI</div>
+          <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div><span class="text-slate-500">Alış Zamanı & Yeri:</span> <strong id="contract-pickup-date"></strong></div>
+            <div><span class="text-slate-500">İade Zamanı & Yeri:</span> <strong id="contract-dropoff-date"></strong></div>
+          </div>
+          <div class="grid grid-cols-5 gap-2 pt-1 text-center">
+            <div class="p-2 border rounded-lg">
+              <div class="text-[10px] text-slate-400">Günlük Fiyat</div>
+              <strong id="contract-daily-rate" class="text-xs text-blue-700"></strong>
+            </div>
+            <div class="p-2 border rounded-lg">
+              <div class="text-[10px] text-slate-400">Kira Süresi</div>
+              <strong id="contract-days" class="text-xs"></strong>
+            </div>
+            <div class="p-2 border rounded-lg">
+              <div class="text-[10px] text-slate-400">Toplam Ücret</div>
+              <strong id="contract-total" class="text-xs"></strong>
+            </div>
+            <div class="p-2 border rounded-lg">
+              <div class="text-[10px] text-slate-400">Alınan Kapora</div>
+              <strong id="contract-paid" class="text-xs text-emerald-700"></strong>
+            </div>
+            <div class="p-2 border rounded-lg">
+              <div class="text-[10px] text-slate-400">Teslimde Kalan</div>
+              <strong id="contract-remaining" class="text-xs text-rose-700"></strong>
+            </div>
+          </div>
+          <div class="flex justify-between items-center bg-amber-50 p-2 rounded-lg text-amber-900 font-bold">
+            <span>Teminat / Depozito Bedeli:</span>
+            <span id="contract-deposit"></span>
+          </div>
+        </div>
+
+        <!-- Sözleşme Taahhüdü ve İmzalar -->
+        <div class="text-[10px] text-slate-600 leading-tight space-y-2">
+          <div class="font-bold text-slate-800">Şartlar & Taahhüt:</div>
+          <p id="contract-terms"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 pt-6 text-center text-xs">
+          <div class="border-t border-slate-400 pt-2">
+            <div class="font-bold text-slate-800">TESLİM EDEN (YETKİLİ)</div>
+            <div class="text-[10px] text-slate-400 mt-6">İmza & Kaşe</div>
+          </div>
+          <div class="border-t border-slate-400 pt-2">
+            <div class="font-bold text-slate-800">KİRACI (TESLİM ALAN)</div>
+            <div class="text-[10px] text-slate-400 mt-6">İmza</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Yazdırma Butonları -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 no-print">
+        <button onclick="app.closeContractModal()" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Kapat</button>
+        <button onclick="app.doPrintContract()" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Sözleşmeyi Yazdır / PDF İndir
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: TELEFONDAN BAĞLAN (QR KOD & LİNKLER)                   -->
+  <!-- ============================================================== -->
+  <div id="phone-connect-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-md my-auto overflow-hidden">
+      
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <h3 class="font-extrabold text-base">Telefondan Anında Bağlan</h3>
+        </div>
+        <button onclick="app.closePhoneConnectModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 text-center space-y-4 max-h-[85vh] overflow-y-auto">
+        
+        <!-- QR Kod -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block shadow-inner">
+          <img id="phone-qr-img" src="" alt="Bağlantı QR Kodu" class="w-48 h-48 mx-auto rounded-xl shadow bg-white p-1">
+          <div class="text-[11px] font-bold text-slate-500 mt-2 flex items-center justify-center gap-1">
+            <i class="fa-solid fa-camera text-blue-600"></i> Telefon kamerasını QR koda tutun
+          </div>
+        </div>
+
+        <!-- 1. Kesintisiz Bağlantı (Cloudflare Tünel - Kablo/Wi-Fi engeline takılmaz) -->
+        <div id="phone-online-box" class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 text-left space-y-1">
+          <div class="flex items-center gap-1.5 text-xs font-black text-blue-950 uppercase tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Kesintisiz Bağlantı Adresi (Önerilen)
+          </div>
+          <p class="text-[11px] text-blue-800">Bilgisayar kablolu, telefon Wi-Fi veya mobil veri olsa bile her yerden açılır:</p>
+          <div class="pt-1">
+            <a id="phone-online-url" href="#" target="_blank" class="block font-mono text-xs font-bold text-blue-700 bg-white p-2 rounded-xl border border-blue-200 break-all select-all">
+              Yükleniyor...
+            </a>
+          </div>
+        </div>
+
+        <!-- 2. Yerel Wi-Fi Bağlantısı -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left space-y-1">
+          <div class="text-xs font-bold text-slate-700">Alternatif (Yerel Wi-Fi):</div>
+          <a id="phone-local-url" href="#" target="_blank" class="block font-mono text-xs font-semibold text-slate-600 bg-white p-2 rounded-xl border border-slate-200 break-all select-all">
+            http://192.168.1.221:5000
+          </a>
+        </div>
+
+        <div class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+          <div>
+            <strong>Önemli:</strong> Telefonunuzdan bağlanırken bilgisayarınızdaki siyah sunucu (Baslat.bat) penceresi <strong>açık olmalıdır</strong>.
+          </div>
+        </div>
+
+        <button onclick="app.closePhoneConnectModal()" class="w-full py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition">
+          Anladım, Kapat
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST BİLDİRİM -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 text-sm font-medium transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-none bg-slate-800 text-white">
+    <i class="fa-solid fa-circle-check"></i> <span>İşlem Başarılı</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
