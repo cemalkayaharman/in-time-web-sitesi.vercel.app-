@@ -1,5 +1,5 @@
 // RezervPro Service Worker
-const CACHE_NAME = 'rezervpro-v1';
+const CACHE_NAME = 'rezervpro-v2-cloud';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

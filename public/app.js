@@ -146,21 +146,118 @@ const app = {
   selectedCustomerIdForForm: null,
   tunnelInfo: { localUrl: '', onlineUrl: '' },
 
+  serverUpdatedAt: null,
+
   async init() {
     this.bindEvents();
+    this.bindLoginForm();
     await this.loadData();
-    await this.loadTunnelInfo();
+    this.loadTunnelInfo();
     this.render();
     this.initServiceWorker();
     this.updateClock();
     setInterval(() => this.updateClock(), 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.refreshFromCloud();
+    });
+    setInterval(() => {
+      if (document.visibilityState === 'visible') this.refreshFromCloud();
+    }, 30000);
   },
 
-  async loadTunnelInfo() {
+  loadTunnelInfo() {
+    this.tunnelInfo = { onlineUrl: window.location.origin, localUrl: '' };
+  },
+
+  apiFetch(url, options = {}) {
+    return fetch(url, {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      ...options,
+      headers: { 'X-OtoRezerv': '1', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) }
+    });
+  },
+
+  bindLoginForm() {
+    const form = document.getElementById('login-form');
+    if (!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('login-password');
+      const errorEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit');
+      errorEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Giriş yapılıyor...';
+      try {
+        const res = await this.apiFetch('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ password: input.value })
+        });
+        if (res.ok) {
+          input.value = '';
+          document.getElementById('login-overlay').classList.add('hidden');
+          if (this._loginResolve) this._loginResolve();
+          return;
+        }
+        const body = await res.json().catch(() => ({}));
+        errorEl.textContent = body.error || 'Giriş başarısız';
+        errorEl.classList.remove('hidden');
+        input.select();
+      } catch (err) {
+        errorEl.textContent = 'İnternet bağlantısı yok. Lütfen tekrar deneyin.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Giriş Yap';
+      }
+    });
+  },
+
+  waitForLogin() {
+    document.getElementById('login-overlay')?.classList.remove('hidden');
+    setTimeout(() => document.getElementById('login-password')?.focus(), 50);
+    return new Promise(resolve => { this._loginResolve = resolve; });
+  },
+
+  async logout() {
+    if (!confirm('Oturumu kapatmak istediğinize emin misiniz?')) return;
+    try { await this.apiFetch('/api/logout', { method: 'POST' }); } catch (e) {}
+    localStorage.removeItem('otorezerv_data');
+    localStorage.removeItem('otorezerv_pending');
+    window.location.reload();
+  },
+
+  async refreshFromCloud() {
+    if (!this.isServerConnected || this.activeModal || this._saving) {
+      if (!this.isServerConnected) this.syncPendingChanges();
+      return;
+    }
     try {
-      const res = await fetch('/api/tunnel', { cache: 'no-cache' });
+      const res = await this.apiFetch('/api/data');
+      if (res.status === 401) return window.location.reload();
+      if (!res.ok) return;
+      const body = await res.json();
+      if (body.data && body.updatedAt !== this.serverUpdatedAt) {
+        this.data = body.data;
+        this.serverUpdatedAt = body.updatedAt;
+        this.saveToLocalStorage();
+        this.render();
+      }
+    } catch (e) {}
+  },
+
+  async syncPendingChanges() {
+    if (localStorage.getItem('otorezerv_pending') !== '1') return;
+    try {
+      const res = await this.apiFetch('/api/data', { method: 'POST', body: JSON.stringify(this.data) });
       if (res.ok) {
-        this.tunnelInfo = await res.json();
+        const body = await res.json();
+        this.serverUpdatedAt = body.updatedAt;
+        localStorage.removeItem('otorezerv_pending');
+        this.isServerConnected = true;
+        this.showSyncStatus(true);
+        this.showToast('Çevrimdışı değişiklikler buluta aktarıldı', 'success');
       }
     } catch (e) {}
   },
@@ -211,19 +308,33 @@ const app = {
 
   async loadData() {
     try {
-      const res = await fetch('/api/data', { cache: 'no-cache' });
+      let res = await this.apiFetch('/api/data');
+      if (res.status === 401) {
+        await this.waitForLogin();
+        res = await this.apiFetch('/api/data');
+      }
       if (res.ok) {
-        const serverData = await res.json();
-        if (serverData && (serverData.reservations || serverData.vehicles)) {
-          this.data = serverData;
+        const body = await res.json();
+        const local = localStorage.getItem('otorezerv_data');
+        if (body.empty) {
+          this.data = local ? JSON.parse(local) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+          this.isServerConnected = true;
+          await this.saveData();
+        } else if (localStorage.getItem('otorezerv_pending') === '1' && local) {
+          this.data = JSON.parse(local);
+          this.isServerConnected = true;
+          await this.saveData();
+        } else {
+          this.data = body.data;
+          this.serverUpdatedAt = body.updatedAt;
           this.isServerConnected = true;
           this.saveToLocalStorage();
-          this.showSyncStatus(true);
-          return;
         }
+        this.showSyncStatus(true);
+        return;
       }
     } catch (e) {
-      console.log('Ağ sunucusuna ulaşılamadı, yerel hafıza açılıyor.');
+      console.log('Buluta ulaşılamadı, cihazdaki son kopya açılıyor.');
     }
 
     const local = localStorage.getItem('otorezerv_data');
@@ -243,24 +354,35 @@ const app = {
 
   async saveData() {
     this.saveToLocalStorage();
-
-    if (this.isServerConnected) {
-      try {
-        const res = await fetch('/api/data', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(this.data)
-        });
-        if (res.ok) {
-          this.showToast('Veriler senkronize edildi', 'success');
-          return;
-        }
-      } catch (e) {
-        this.isServerConnected = false;
-        this.showSyncStatus(false);
+    this._saving = true;
+    try {
+      const res = await this.apiFetch('/api/data', {
+        method: 'POST',
+        body: JSON.stringify(this.data)
+      });
+      if (res.status === 401) {
+        localStorage.setItem('otorezerv_pending', '1');
+        this.showToast('Oturum süresi doldu, tekrar giriş yapın', 'error');
+        setTimeout(() => window.location.reload(), 1500);
+        return;
       }
+      if (res.ok) {
+        const body = await res.json();
+        this.serverUpdatedAt = body.updatedAt;
+        localStorage.removeItem('otorezerv_pending');
+        this.isServerConnected = true;
+        this.showSyncStatus(true);
+        this.showToast('Buluta kaydedildi', 'success');
+        return;
+      }
+    } catch (e) {
+    } finally {
+      this._saving = false;
     }
-    this.showToast('Değişiklikler kaydedildi', 'success');
+    localStorage.setItem('otorezerv_pending', '1');
+    this.isServerConnected = false;
+    this.showSyncStatus(false);
+    this.showToast('İnternet yok: cihaza kaydedildi, bağlanınca buluta aktarılacak', 'info');
   },
 
   saveToLocalStorage() {
@@ -274,10 +396,10 @@ const app = {
     if (!el) return;
     if (isServer) {
       el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
-      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Canlı Ağ Senkronizasyonu (PC & Telefon)';
+      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Bulut Bağlantısı Aktif';
     } else {
       el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300';
-      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500"></span> Çevrimdışı / Yerel Mod';
+      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Çevrimdışı (bağlanınca senkronize olur)';
     }
   },
 

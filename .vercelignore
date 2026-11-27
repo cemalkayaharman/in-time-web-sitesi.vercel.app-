@@ -1,0 +1,8 @@
+cloudflared.exe
+cf.log
+veri.json
+tunnel.json
+server.ps1
+*.bat
+dev-server.mjs
+scripts

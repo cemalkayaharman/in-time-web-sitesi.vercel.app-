@@ -442,9 +442,9 @@
               Rent A Car programınızı hem ofisteki bilgisayarda hem de araç teslimindeyken telefonunuzda kesintisiz kullanabilirsiniz:
             </p>
             <ol class="list-decimal list-inside text-xs text-blue-100 mt-2 space-y-1.5 font-medium">
-              <li>Bilgisayarınızda klasördeki <strong>Baslat.bat</strong> dosyasını açın.</li>
-              <li>Açılan ekrandaki telefon adresini (Örn: <code class="bg-black/40 px-2 py-0.5 rounded text-amber-300 font-mono font-bold">http://192.168.1.221:5000</code>) telefonunuzun tarayıcısına yazın.</li>
-              <li>Telefonunuz ve bilgisayarınız aynı Wi-Fi ağına bağlıyken tüm araç, müşteri ve kiralama kayıtları <strong>anında ortak olarak kaydedilir</strong>.</li>
+              <li>Verileriniz artık <strong>bulutta (Neon veritabanı)</strong> saklanıyor; bilgisayarı açık tutmanıza gerek yok.</li>
+              <li>Bu sayfanın adresini telefonunuzun tarayıcısına yazın ve firma şifresiyle giriş yapın.</li>
+              <li>Tüm araç, müşteri ve kiralama kayıtları <strong>her cihazda otomatik olarak güncellenir</strong>. İnternet kesilirse cihaza kaydedilir, bağlanınca buluta aktarılır.</li>
               <li><strong>PWA:</strong> Telefon tarayıcısından <em>"Ana Ekrana Ekle"</em> diyerek bir mobil uygulama gibi kullanabilirsiniz.</li>
             </ol>
           </div>
@@ -470,7 +470,11 @@
             <i class="fa-solid fa-file-csv"></i> Excel (CSV) İndir
           </button>
 
-          <button onclick="app.resetAllData()" class="ml-auto px-4 py-2.5 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">
+          <button onclick="app.logout()" class="ml-auto px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Oturumu Kapat
+          </button>
+
+          <button onclick="app.resetAllData()" class="px-4 py-2.5 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">
             <i class="fa-solid fa-trash-can mr-1"></i> Tüm Verileri Sıfırla
           </button>
         </div>
@@ -980,9 +984,9 @@
         <!-- 1. Kesintisiz Bağlantı (Cloudflare Tünel - Kablo/Wi-Fi engeline takılmaz) -->
         <div id="phone-online-box" class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 text-left space-y-1">
           <div class="flex items-center gap-1.5 text-xs font-black text-blue-950 uppercase tracking-wide">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Kesintisiz Bağlantı Adresi (Önerilen)
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Uygulama Adresi
           </div>
-          <p class="text-[11px] text-blue-800">Bilgisayar kablolu, telefon Wi-Fi veya mobil veri olsa bile her yerden açılır:</p>
+          <p class="text-[11px] text-blue-800">Wi-Fi veya mobil veri ile her yerden açılır:</p>
           <div class="pt-1">
             <a id="phone-online-url" href="#" target="_blank" class="block font-mono text-xs font-bold text-blue-700 bg-white p-2 rounded-xl border border-blue-200 break-all select-all">
               Yükleniyor...
@@ -990,18 +994,10 @@
           </div>
         </div>
 
-        <!-- 2. Yerel Wi-Fi Bağlantısı -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left space-y-1">
-          <div class="text-xs font-bold text-slate-700">Alternatif (Yerel Wi-Fi):</div>
-          <a id="phone-local-url" href="#" target="_blank" class="block font-mono text-xs font-semibold text-slate-600 bg-white p-2 rounded-xl border border-slate-200 break-all select-all">
-            http://192.168.1.221:5000
-          </a>
-        </div>
-
-        <div class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left flex items-start gap-2">
-          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+        <div class="text-xs text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-left flex items-start gap-2">
+          <i class="fa-solid fa-cloud text-emerald-600 mt-0.5 shrink-0" aria-hidden="true"></i>
           <div>
-            <strong>Önemli:</strong> Telefonunuzdan bağlanırken bilgisayarınızdaki siyah sunucu (Baslat.bat) penceresi <strong>açık olmalıdır</strong>.
+            Uygulama bulutta çalışır. Bilgisayarın açık olmasına gerek yoktur; telefondan firma şifresiyle giriş yapmanız yeterlidir.
           </div>
         </div>
 
@@ -1017,6 +1013,31 @@
   <!-- TOAST BİLDİRİM -->
   <div id="toast" class="fixed bottom-20 md:bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 text-sm font-medium transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-none bg-slate-800 text-white">
     <i class="fa-solid fa-circle-check"></i> <span>İşlem Başarılı</span>
+  </div>
+
+  <!-- GİRİŞ EKRANI (ŞİFRE KORUMASI) -->
+  <div id="login-overlay" class="hidden fixed inset-0 z-[100] bg-gradient-to-br from-blue-900 to-indigo-950 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-7 space-y-5">
+      <div class="flex flex-col items-center text-center gap-3">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-700 to-indigo-900 text-white flex items-center justify-center text-2xl shadow-md">
+          <i class="fa-solid fa-car-side" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-black text-slate-900">OtoRezerv Pro</h2>
+          <p class="text-xs text-slate-500 mt-1">Devam etmek için firma şifresini girin</p>
+        </div>
+      </div>
+      <form id="login-form" class="space-y-3">
+        <label for="login-password" class="block text-xs font-bold text-slate-700">Şifre</label>
+        <input id="login-password" type="password" autocomplete="current-password" required
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+        <p id="login-error" role="alert" class="hidden text-xs font-semibold text-rose-600"></p>
+        <button id="login-submit" type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-700/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Giriş Yap
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-400 text-center">Oturum bu cihazda 30 gün açık kalır.</p>
+    </div>
   </div>
 
   <script src="app.js"></script>
