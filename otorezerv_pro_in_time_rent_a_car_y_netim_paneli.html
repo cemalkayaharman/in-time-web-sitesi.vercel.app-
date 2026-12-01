@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OtoRezerv Pro | In Time Rent A Car Yönetim Paneli</title>
+  <!-- Favicon: Kullanici tarafindan saglanan In Time Rent A Car ikonu -->
+  <link id="app-favicon" rel="icon" type="image/x-icon" href="in-time-rent-a-car.ico" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tesseract.js OCR Kutuphanesi (Kimlik/Belge metin okuma icin) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            surface: '#090d16',
+            panel: '#111827',
+            card: '#161f30',
+            borderline: '#243047',
+            accent: '#ef4444',
+            accentSoft: '#7f1d1d',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0d1322; }
+    ::-webkit-scrollbar-thumb { background: #26344d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4f73; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+      #protocol-modal-content {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface text-slate-100 antialiased selection:bg-red-500/30 selection:text-red-200">
+
+  <!-- ===================================================================== -->
+  <!-- 1. GIRIS KAPISI (KULLANICI ADI & SIFRE KORUMALI EKRAN)              -->
+  <!-- ===================================================================== -->
+  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#070b14] via-[#0d1526] to-[#170b10] p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-800/90 bg-panel/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="relative mb-4 h-20 w-20 rounded-2xl border border-slate-700/80 bg-slate-950 p-2 shadow-lg flex items-center justify-center overflow-hidden">
+          <img
+            src="in-time-rent-a-car.ico"
+            alt="In Time Rent A Car Logo"
+            class="h-full w-full object-contain rounded-xl brand-logo-img"
+            onerror="this.style.display='none'; document.getElementById('login-fallback-badge').classList.remove('hidden');"
+          />
+          <div id="login-fallback-badge" class="hidden flex-col items-center justify-center text-red-400 font-extrabold text-xs tracking-wider">
+            <span>IN TIME</span>
+            <span class="text-[10px] text-slate-400">RENT A CAR</span>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-red-300 mb-2">
+          Yetkili Personel Girişi
+        </span>
+        <h1 id="login-company-title" class="text-2xl font-extrabold tracking-tight text-white">In Time Rent A Car</h1>
+        <p class="text-xs text-slate-400 mt-1">OtoRezerv Pro • Panele erişmek için kullanıcı adı ve şifre girin</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Kullanıcı Adı
+          </label>
+          <input
+            id="login-username"
+            type="text"
+            required
+            autocomplete="username"
+            placeholder="Kullanıcı adınız"
+            class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Şifre
+          </label>
+          <div class="relative">
+            <input
+              id="login-password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Şifreniz"
+              class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 pr-11 text-sm text-white placeholder-slate-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition"
+            />
+            <button
+              type="button"
+              id="toggle-login-pass"
+              title="Şifreyi Göster/Gizle"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden rounded-xl border border-red-500/40 bg-red-950/50 px-3.5 py-2.5 text-xs font-medium text-red-200"></div>
+
+        <button
+          type="submit"
+          class="w-full rounded-xl bg-gradient-to-r from-red-600 to-rose-700 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-red-900/40 hover:from-red-500 hover:to-rose-600 active:scale-[0.99] transition cursor-pointer"
+        >
+          Güvenli Giriş Yap
+        </button>
+      </form>
+
+      <div class="mt-5 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[11px] text-slate-400 flex items-center justify-between gap-2">
+        <span>Varsayılan Giriş: <strong class="text-slate-200">admin</strong> / <strong class="text-slate-200">1234</strong></span>
+        <span class="text-emerald-400 font-medium">Ayarlardan Değiştirilebilir</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. ANA UYGULAMA KABUGU (GIRIS YAPILDIKTAN SONRA GORUNUR)            -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Ust Gezinme Cubugu (Telefondan Baglan Butonu Kaldirildi) -->
+    <header class="no-print sticky top-0 z-30 border-b border-slate-800/90 bg-panel/95 backdrop-blur-md">
+      <div class="mx-auto max-w-[1440px] px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Marka Logosu ve Firma Adi -->
+        <div class="flex items-center gap-3">
+          <div class="h-11 w-11 rounded-xl border border-slate-700/80 bg-slate-950 p-1.5 flex items-center justify-center shrink-0 shadow">
+            <img
+              src="in-time-rent-a-car.ico"
+              alt="In Time Rent A Car"
+              class="h-full w-full object-contain rounded-lg brand-logo-img"
+              onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');"
+            />
+            <span id="header-logo-fallback" class="hidden text-xs font-black text-red-400">IT</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="header-company-name" class="text-base sm:text-lg font-extrabold tracking-tight text-white">In Time Rent A Car</span>
+              <span class="rounded-md bg-red-500/15 border border-red-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300">
+                OtoRezerv Pro
+              </span>
+            </div>
+            <p id="header-company-sub" class="text-[11px] text-slate-400">
+              Filo, Rezervasyon, Müşteri & Kasa Yönetim Sistemi
+            </p>
+          </div>
+        </div>
+
+        <!-- Sag Aksiyonlar: Aktif Kullanici, Yeni Kiralama, Kilitle/Cikis -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden md:flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span class="text-slate-400">Oturum:</span>
+            <strong id="header-active-user" class="text-slate-100">admin</strong>
+          </div>
+
+          <button
+            type="button"
+            onclick="openRentalModal()"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-500 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-red-900/30 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Yeni Kiralama</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="logoutApp()"
+            title="Ekranı Kilitle / Çıkış Yap"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span class="hidden sm:inline">Kilitle</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sekme Navigasyonu -->
+      <nav class="mx-auto max-w-[1440px] px-3 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-slate-800/60 pt-1">
+        <button data-tab="ozet" onclick="switchTab('ozet')" class="nav-tab whitespace-nowrap border-b-2 border-red-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+          Özet
+        </button>
+        <button data-tab="kiralamalar" onclick="switchTab('kiralamalar')" class="nav-tab whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+          Kiralamalar
+        </button>
+        <button data-tab="filo" onclick="switchTab('filo')" class="nav-tab whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+          Araç Filosu
+        </button>
+        <button data-tab="musteriler" onclick="switchTab('musteriler')" class="nav-tab whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+          Müşteriler
+        </button>
+        <button data-tab="kasa" onclick="switchTab('kasa')" class="nav-tab whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+          Kasa & Gelir
+        </button>
+        <button data-tab="ayarlar" onclick="switchTab('ayarlar')" class="nav-tab whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+          Ayarlar
+        </button>
+      </nav>
+    </header>
+
+    <!-- Bildirim / Toast Kutusu -->
+    <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- Ana Icerik Alani -->
+    <main class="mx-auto w-full max-w-[1440px] flex-1 px-3 sm:px-6 py-6">
+
+      <!-- ================================================================= -->
+      <!-- SEKME 1: OZET & KONTROL PANELI                                    -->
+      <!-- ================================================================= -->
+      <section id="tab-ozet" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Genel Operasyon & Filo Özeti</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Anlık araç durumları, finansal hareketler ve günün teslim/iade akışı</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400 bg-panel border border-slate-800 rounded-xl px-3.5 py-2">
+            <span>Saat:</span>
+            <strong id="live-clock" class="text-slate-100 font-semibold">--:--:--</strong>
+          </div>
+        </div>
+
+        <!-- 4 Ana Filo Karti -->
+        <div id="summary-fleet-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- 3 Ana Finansal Kart -->
+        <div id="summary-finance-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- Gunun Hareketleri ve Son Kiralamalar -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl border border-slate-800 bg-panel p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-white">Bugünkü Teslim & İade Hareketleri</h3>
+              <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300">Günlük Akış</span>
+            </div>
+            <div id="today-movements-list" class="space-y-3"></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-panel p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-white">Son Kiralama & Rezervasyonlar</h3>
+              <button type="button" onclick="switchTab('kiralamalar')" class="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer">
+                Tümünü Gör →
+              </button>
+            </div>
+            <div id="recent-rentals-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SEKME 2: KIRALAMALAR                                              -->
+      <!-- ================================================================= -->
+      <section id="tab-kiralamalar" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Kiralamalar & Rezervasyonlar</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Tarih/saate göre otomatik durum ve ödemeye göre otomatik ödeme durumu</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="recalculateAllRentalsAuto()"
+              class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-200 transition cursor-pointer"
+            >
+              Durumları Şu Ana Göre Güncelle
+            </button>
+            <button
+              type="button"
+              onclick="exportRentalsCSV()"
+              class="rounded-xl border border-emerald-700/60 bg-emerald-950/50 hover:bg-emerald-900/50 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition cursor-pointer"
+            >
+              Excel / CSV İndir
+            </button>
+            <button
+              type="button"
+              onclick="openRentalModal()"
+              class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2 text-xs font-bold text-white shadow transition cursor-pointer"
+            >
+              + Yeni Kiralama Aç
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtreler -->
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4 flex flex-col sm:flex-row gap-3">
+          <input
+            id="rental-search"
+            type="text"
+            oninput="renderRentalsTable()"
+            placeholder="Müşteri adı, plaka, telefon veya T.C. ile ara..."
+            class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-red-500 focus:outline-none"
+          />
+          <select
+            id="rental-status-filter"
+            onchange="renderRentalsTable()"
+            class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white focus:border-red-500 focus:outline-none"
+          >
+            <option value="ALL">Tüm Kiralama Durumları</option>
+            <option value="Kirada">Kirada (Şu An Aktif)</option>
+            <option value="Gelecek Rezerve">Gelecek Rezerve</option>
+            <option value="İade Alındı">İade Alındı</option>
+            <option value="İptal Edildi">İptal Edildi</option>
+          </select>
+        </div>
+
+        <!-- Kiralamalar Tablosu -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-panel shadow-lg">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-4">Müşteri & Araç</th>
+                <th class="py-3.5 px-4">Alış / İade</th>
+                <th class="py-3.5 px-4">Kiralama Durumu</th>
+                <th class="py-3.5 px-4">Ücret & Ödeme</th>
+                <th class="py-3.5 px-4">Km Aşım Ücreti</th>
+                <th class="py-3.5 px-4 text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="rentals-table-body" class="divide-y divide-slate-800/70 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SEKME 3: ARAC FILOSU                                              -->
+      <!-- ================================================================= -->
+      <section id="tab-filo" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Araç Filosu</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Araç kayıtları, günlük fiyatlar, kilometre ve durum yönetimi</p>
+          </div>
+          <button
+            type="button"
+            onclick="openVehicleModal()"
+            class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow cursor-pointer"
+          >
+            + Yeni Araç Ekle
+          </button>
+        </div>
+
+        <div id="fleet-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SEKME 4: MUSTERILER & KIMLIK RESIM ANALIZI                        -->
+      <!-- ================================================================= -->
+      <section id="tab-musteriler" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Müşteri Rehberi & Kimlik Analizi</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Kimlik/belge resmi yükleyip analiz edin; görseli bellekte saklayın ve müşteriyi kaydedin</p>
+          </div>
+          <button
+            type="button"
+            onclick="openCustomerModal()"
+            class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow cursor-pointer"
+          >
+            + Manuel Müşteri Ekle
+          </button>
+        </div>
+
+        <!-- Hizli Kimlik Tarama / Analiz Karti -->
+        <div class="rounded-2xl border border-slate-800 bg-panel p-5 shadow-lg space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">Kimlik / Ehliyet / Pasaport Resim Yükle & Analiz Et</h3>
+              <p class="text-xs text-slate-400">Bilgisayardan taranmış veya fotoğraflanmış kimlik görselini seçin; bilgileri okuyup müşteri kartına kaydedelim.</p>
+            </div>
+            <span id="ocr-status-badge" class="rounded-full bg-slate-800 border border-slate-700 px-3 py-1 text-[11px] font-semibold text-slate-300">
+              OCR Hazır
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Sol: Resim Yukleme & Onizleme -->
+            <div class="lg:col-span-5 space-y-3">
+              <label class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 hover:border-red-500/70 bg-slate-900/60 p-5 text-center cursor-pointer transition">
+                <svg class="w-8 h-8 text-red-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-xs font-bold text-slate-200">Kimlik Resmi Seç (PNG, JPG, WEBP)</span>
+                <span class="text-[11px] text-slate-400 mt-1">Seçilen görsel belleğe kaydedilir</span>
+                <input id="doc-scanner-input" type="file" accept="image/*" class="hidden" onchange="handleDocumentScanFile(event)" />
+              </label>
+
+              <div id="doc-scanner-preview-box" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                  <span>Yüklenen Kimlik Görseli</span>
+                  <button type="button" onclick="clearScannedDoc()" class="text-red-400 hover:text-red-300 font-semibold cursor-pointer">Temizle</button>
+                </div>
+                <img id="doc-scanner-preview-img" src="" alt="Kimlik Önizleme" class="max-h-48 w-full object-contain rounded-lg bg-slate-900" />
+              </div>
+            </div>
+
+            <!-- Sag: Cikarilan Bilgiler ve Dogrudan Musteri Kaydi -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Ad Soyad</label>
+                <input id="scan-name" type="text" placeholder="Örn: Ahmet Yılmaz" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">T.C. Kimlik / Pasaport No</label>
+                <input id="scan-tc" type="text" placeholder="11 haneli T.C. No" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Telefon</label>
+                <input id="scan-phone" type="text" placeholder="05xx xxx xx xx" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Doğum Tarihi / Seri No</label>
+                <input id="scan-meta" type="text" placeholder="Örn: 12.05.1990 • A12B34567" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Okunan Metin / Adres & Müşteri Notu</label>
+                <textarea id="scan-notes" rows="2" placeholder="Kimlikten okunan detaylar veya adres bilgisi..." class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200"></textarea>
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span id="scan-ocr-progress" class="text-xs text-slate-400">Bir kimlik görseli yüklediğinizde otomatik analiz başlar.</span>
+                <button
+                  type="button"
+                  onclick="saveScannedCustomer()"
+                  class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white shadow transition cursor-pointer"
+                >
+                  Kimlik Resmi ile Müşteri Kaydet
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Musteri Arama ve Liste -->
+        <input
+          id="customer-search"
+          type="text"
+          oninput="renderCustomersGrid()"
+          placeholder="Müşteri adı, T.C. no veya telefon ile ara..."
+          class="w-full rounded-xl border border-slate-700 bg-panel px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-red-500 focus:outline-none"
+        />
+
+        <div id="customers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SEKME 5: KASA & GELIR                                             -->
+      <!-- ================================================================= -->
+      <section id="tab-kasa" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Kasa & Gelir Yönetimi</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Tahsil edilen tutarlar, teslimde kalan bakiyeler, km aşım ve ödeme yöntemleri</p>
+        </div>
+
+        <div id="cash-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl border border-slate-800 bg-panel p-5 shadow-lg">
+            <h3 class="text-base font-bold text-white mb-4">Tahsilat Yöntemi Dağılımı</h3>
+            <div id="cash-method-breakdown" class="space-y-3"></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-panel p-5 shadow-lg">
+            <h3 class="text-base font-bold text-white mb-4">Ödeme Durumu Özeti</h3>
+            <div id="cash-status-breakdown" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SEKME 6: GELISMIS AYARLAR & MESAJ TASLAKLARI                      -->
+      <!-- ================================================================= -->
+      <section id="tab-ayarlar" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Firma, Operasyon & Mesaj Ayarları</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Uygulamayı işletmenize göre özelleştirin, güvenlik bilgilerini ve müşteri mesaj taslaklarını yönetin</p>
+          </div>
+          <button
+            type="button"
+            onclick="saveAllSettings()"
+            class="rounded-xl bg-red-600 hover:bg-red-500 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-red-900/30 transition cursor-pointer"
+          >
+            Tüm Ayarları Kaydet
+          </button>
+        </div>
+
+        <!-- Ayarlar Alt Sekmeleri -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+          <button type="button" data-subtab="firma" onclick="switchSettingsSubtab('firma')" class="settings-subtab rounded-xl bg-red-600 text-white px-3.5 py-2 text-xs font-bold cursor-pointer">
+            Firma & Kurumsal
+          </button>
+          <button type="button" data-subtab="operasyon" onclick="switchSettingsSubtab('operasyon')" class="settings-subtab rounded-xl bg-slate-800 text-slate-300 hover:text-white px-3.5 py-2 text-xs font-semibold cursor-pointer">
+            Operasyon, Km & Fiyat Kuralları
+          </button>
+          <button type="button" data-subtab="mesajlar" onclick="switchSettingsSubtab('mesajlar')" class="settings-subtab rounded-xl bg-slate-800 text-slate-300 hover:text-white px-3.5 py-2 text-xs font-semibold cursor-pointer">
+            Müşteri Mesaj Taslakları
+          </button>
+          <button type="button" data-subtab="guvenlik" onclick="switchSettingsSubtab('guvenlik')" class="settings-subtab rounded-xl bg-slate-800 text-slate-300 hover:text-white px-3.5 py-2 text-xs font-semibold cursor-pointer">
+            Güvenlik & Giriş Bilgileri
+          </button>
+          <button type="button" data-subtab="sozlesme-veri" onclick="switchSettingsSubtab('sozlesme-veri')" class="settings-subtab rounded-xl bg-slate-800 text-slate-300 hover:text-white px-3.5 py-2 text-xs font-semibold cursor-pointer">
+            Sözleşme & Veri Yedekleme
+          </button>
+        </div>
+
+        <!-- Alt Sekme 1: Firma & Kurumsal -->
+        <div id="subtab-firma" class="settings-panel rounded-2xl border border-slate-800 bg-panel p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Firma & Kurumsal Bilgiler</h3>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+            <img
+              src="in-time-rent-a-car.ico"
+              alt="Logo"
+              class="h-16 w-16 rounded-xl border border-slate-700 bg-slate-950 p-1.5 object-contain brand-logo-img"
+              onerror="this.style.display='none'"
+            />
+            <div class="text-xs text-slate-300 space-y-1">
+              <div class="font-bold text-white text-sm">Aktif Uygulama Logosu: In Time Rent A Car</div>
+              <p class="text-slate-400">Favicon, giriş ekranı ve üst menü logoları <code class="text-red-300">in-time-rent-a-car.ico</code> ile eşleştirilmiştir.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Firma Adı</label>
+              <input id="set-company-name" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Slogan / Alt Başlık</label>
+              <input id="set-company-slogan" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Para Birimi Simgesi</label>
+              <input id="set-currency" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">İletişim Telefonu</label>
+              <input id="set-phone" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp Hattı</label>
+              <input id="set-whatsapp" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Vergi Dairesi & No</label>
+              <input id="set-tax" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">E-posta</label>
+              <input id="set-email" type="email" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Ofis Adresi</label>
+              <input id="set-address" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Teslim ve İade Noktaları (Virgülle ayırın)</label>
+              <input id="set-locations" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Alt Sekme 2: Operasyon, Kilometre & Fiyat Kurallari -->
+        <div id="subtab-operasyon" class="settings-panel hidden rounded-2xl border border-slate-800 bg-panel p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Operasyon, Kilometre Aşımı & Fiyat Kuralları</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Varsayılan Günlük Kilometre Sınırı (km)</label>
+              <input id="set-daily-km-limit" type="number" min="0" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Varsayılan Günlük Kilometre Aşama Ücreti (₺/km)</label>
+              <input id="set-km-overage-rate" type="number" min="0" step="0.5" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">İade Gecikme Toleransı (Dakika)</label>
+              <input id="set-grace-minutes" type="number" min="0" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Varsayılan Ek Hizmet / Kasko Tutarı (₺)</label>
+              <input id="set-default-extra" type="number" min="0" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Varsayılan Tahsilat Yöntemi</label>
+              <select id="set-default-method" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
+                <option value="Nakit">Nakit</option>
+                <option value="Kredi Kartı">Kredi Kartı</option>
+                <option value="Havale/EFT">Havale/EFT</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2.5 pt-5">
+              <input id="set-auto-status" type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-red-600" />
+              <label for="set-auto-status" class="text-xs font-semibold text-slate-200">Tarih/Saate Göre Otomatik Durum Seç</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alt Sekme 3: Musteri Mesaj Taslaklari (Duzenlenebilir) -->
+        <div id="subtab-mesajlar" class="settings-panel hidden rounded-2xl border border-slate-800 bg-panel p-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">Müşteriye Gönderilecek Mesaj Taslakları</h3>
+              <p class="text-xs text-slate-400">İstediğiniz yeri buradan düzenleyebilirsiniz. Değişkenler otomatik doldurulur.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="rounded bg-slate-800 px-2 py-1 text-red-300 font-mono">{musteri_adi}</span>
+              <span class="rounded bg-slate-800 px-2 py-1 text-red-300 font-mono">{arac_plaka}</span>
+              <span class="rounded bg-slate-800 px-2 py-1 text-red-300 font-mono">{alis_tarihi}</span>
+              <span class="rounded bg-slate-800 px-2 py-1 text-red-300 font-mono">{iade_tarihi}</span>
+              <span class="rounded bg-slate-800 px-2 py-1 text-red-300 font-mono">{tutar}</span>
+              <span class="rounded bg-slate-800 px-2 py-1 text-red-300 font-mono">{kalan_bakiye}</span>
+              <span class="rounded bg-slate-800 px-2 py-1 text-red-300 font-mono">{firma_adi}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">1. Rezervasyon Onay Mesajı</label>
+              <textarea id="tpl-reservation" rows="4" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs text-slate-100 leading-relaxed"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">2. Araç Teslim Hatırlatma Mesajı</label>
+              <textarea id="tpl-pickup" rows="4" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs text-slate-100 leading-relaxed"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">3. İade & Teşekkür Mesajı</label>
+              <textarea id="tpl-return" rows="4" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs text-slate-100 leading-relaxed"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">4. Kalan Bakiye / Ödeme Hatırlatma Mesajı</label>
+              <textarea id="tpl-payment" rows="4" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs text-slate-100 leading-relaxed"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">5. Konum & Sözleşme Bilgilendirme Taslağı</label>
+              <textarea id="tpl-location" rows="3" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs text-slate-100 leading-relaxed"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alt Sekme 4: Guvenlik & Giris Bilgileri -->
+        <div id="subtab-guvenlik" class="settings-panel hidden rounded-2xl border border-slate-800 bg-panel p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Güvenlik & Erişim Bilgileri</h3>
+          <p class="text-xs text-slate-400">Uygulamaya girişte istenen kullanıcı adı ve şifreyi buradan güncelleyebilirsiniz.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Yeni Kullanıcı Adı</label>
+              <input id="set-auth-username" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Yeni Şifre</label>
+              <input id="set-auth-password" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Alt Sekme 5: Sozlesme & Veri Yedekleme -->
+        <div id="subtab-sozlesme-veri" class="settings-panel hidden rounded-2xl border border-slate-800 bg-panel p-5 space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-white mb-2">Sözleşme Alt Şartları & Taahhütname Notu</h3>
+            <textarea id="set-contract-terms" rows="5" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs text-slate-100 leading-relaxed"></textarea>
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 flex flex-wrap items-center gap-3">
+            <button type="button" onclick="exportJSONBackup()" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 text-xs font-bold text-white cursor-pointer">
+              Tam Yedek İndir (JSON)
+            </button>
+            <label class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 text-xs font-bold text-emerald-300 cursor-pointer">
+              JSON Yedek Geri Yükle
+              <input type="file" accept=".json" class="hidden" onchange="importJSONBackup(event)" />
+            </label>
+            <button type="button" onclick="loadDemoData()" class="rounded-xl bg-amber-950/60 hover:bg-amber-900/60 border border-amber-700/60 px-4 py-2 text-xs font-bold text-amber-200 cursor-pointer">
+              Örnek Filo/Kiralama Verisi Yükle
+            </button>
+            <button type="button" onclick="resetAllAppData()" class="rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-700/60 px-4 py-2 text-xs font-bold text-red-200 cursor-pointer">
+              Tüm Verileri Sıfırla
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. YENI KIRALAMA / DUZENLEME MODALI                                   -->
+  <!-- ===================================================================== -->
+  <div id="rental-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 sm:p-5 overflow-y-auto">
+    <div class="my-auto w-full max-w-4xl rounded-2xl border border-slate-700 bg-panel p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-5">
+        <div>
+          <h3 id="rental-modal-title" class="text-lg sm:text-xl font-extrabold text-white">Yeni Kiralama / Rezervasyon</h3>
+          <p class="text-xs text-slate-400">Tarih-saat seçimine göre kiralama durumu, ödemelere göre ödeme durumu otomatik belirlenir</p>
+        </div>
+        <button type="button" onclick="closeRentalModal()" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <form id="rental-form" onsubmit="saveRental(event)" class="space-y-5">
+        <input type="hidden" id="rental-edit-id" />
+
+        <!-- Musteri & Hizli Kimlik Yukleme -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-400">1. Müşteri & Kimlik Bilgileri</span>
+            <label class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-emerald-300 cursor-pointer">
+              <span>Kimlik Resmi Yükle & Analiz Et</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleModalIdScan(event)" />
+            </label>
+          </div>
+
+          <div id="rental-modal-doc-preview" class="hidden flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950 p-2.5">
+            <img id="rental-modal-doc-img" src="" alt="Kimlik" class="h-14 w-20 object-cover rounded-lg bg-slate-900" />
+            <div class="text-xs text-slate-300 flex-1">
+              <div id="rental-modal-doc-status" class="font-semibold text-emerald-400">Kimlik resmi belleğe alındı</div>
+              <div id="rental-modal-doc-meta" class="text-[11px] text-slate-400"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Rehberden Seç (Opsiyonel)</label>
+              <select id="rental-customer-select" onchange="fillCustomerFromSelect()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white">
+                <option value="">-- Yeni / Manuel Müşteri --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Ad Soyad *</label>
+              <input id="rental-customer-name" type="text" required placeholder="Müşteri Ad Soyad" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Telefon *</label>
+              <input id="rental-customer-phone" type="text" required placeholder="05xx xxx xx xx" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">T.C. Kimlik / Pasaport No</label>
+              <input id="rental-customer-tc" type="text" placeholder="11 haneli T.C. No" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Müşteri / Kiralama Notu</label>
+              <input id="rental-customer-notes" type="text" placeholder="Adres, ehliyet detayı veya özel not..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Arac, Tarih-Saat & Otomatik Kiralama Durumu -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-400">2. Araç, Tarih/Saat & Otomatik Durum</span>
+            <span id="auto-status-reason" class="rounded-full bg-blue-500/15 border border-blue-500/30 px-3 py-0.5 text-[11px] font-semibold text-blue-300">
+              Otomatik durum aktif
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Araç Seçimi *</label>
+              <select id="rental-vehicle-id" required onchange="onVehicleChange()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Alış Tarih & Saat *</label>
+              <input id="rental-pickup-dt" type="datetime-local" required onchange="evaluateAutomaticRentalStatus()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">İade Tarih & Saat *</label>
+              <input id="rental-return-dt" type="datetime-local" required onchange="evaluateAutomaticRentalStatus()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Teslim Noktası</label>
+              <select id="rental-pickup-loc" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">İade Noktası</label>
+              <select id="rental-return-loc" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Çıkış Kilometresi</label>
+              <input id="rental-start-km" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Kiralama Durumu (Otomatik Seçilir)</label>
+              <select id="rental-status" onchange="markStatusManualOverride()" class="w-full rounded-xl border border-red-500/50 bg-slate-950 px-3 py-2 text-sm font-bold text-white">
+                <option value="Gelecek Rezerve">Gelecek Rezerve</option>
+                <option value="Kirada">Kirada (Şu An Aktif)</option>
+                <option value="İade Alındı">İade Alındı</option>
+                <option value="İptal Edildi">İptal Edildi</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ucretlendirme, Gunluk Km Asama Ucreti ve Odeme Siralamasi -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-400">3. Ücretlendirme, Günlük Km Aşama Ücreti & Otomatik Ödeme Durumu</span>
+            <span id="calc-summary-pill" class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-0.5 text-xs font-bold text-emerald-300">
+              Toplam: 0 ₺ • Gün: 1
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Günlük Kira Ücreti (₺)</label>
+              <input id="rental-daily-rate" type="number" min="0" step="1" oninput="recalculateRentalPricing()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Ek Hizmet / Kasko (₺)</label>
+              <input id="rental-extra-fee" type="number" min="0" step="1" oninput="recalculateRentalPricing()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <!-- Istenen degisiklik: "Depozito / Teminat" yerine "Gunluk Kilometre Asama Ucreti" -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-amber-300 mb-1">Günlük Kilometre Aşama Ücreti (₺/km)</label>
+              <input id="rental-km-overage-fee" type="number" min="0" step="0.5" oninput="recalculateRentalPricing()" class="w-full rounded-xl border border-amber-500/40 bg-slate-950 px-3 py-2 text-sm font-semibold text-amber-200" />
+            </div>
+          </div>
+
+          <!-- Istenen siralama: Alinan Kapora -> Kira Gunu Alinan Ucret -> Teslimde Kalan Bakiye -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Alınan Kapora / Ön Ödeme (₺)</label>
+              <input id="rental-deposit-paid" type="number" min="0" step="1" oninput="recalculateRentalPricing()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-300 mb-1">Kira Günü Alınan Ücret (₺)</label>
+              <input id="rental-pickup-paid" type="number" min="0" step="1" oninput="recalculateRentalPricing()" class="w-full rounded-xl border border-emerald-500/40 bg-slate-950 px-3 py-2 text-sm font-semibold text-emerald-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Teslimde Kalan Bakiye (₺)</label>
+              <input id="rental-remaining-balance" type="number" readonly class="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-sm font-bold text-amber-300 cursor-not-allowed" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Tahsilat Yöntemi</label>
+              <select id="rental-payment-method" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                <option value="Nakit">Nakit</option>
+                <option value="Kredi Kartı">Kredi Kartı</option>
+                <option value="Havale/EFT">Havale/EFT</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Ödeme Durumu (Tutara Göre Otomatik İşaretlenir)</label>
+              <select id="rental-payment-status" class="w-full rounded-xl border border-emerald-500/40 bg-slate-950 px-3 py-2 text-sm font-bold text-emerald-300">
+                <option value="Ödeme Alınmadı (Teslimatta)">Ödeme Alınmadı (Teslimatta)</option>
+                <option value="Kapora Alındı (Kalan Var)">Kapora Alındı (Kalan Var)</option>
+                <option value="Tamamı Ödendi">Tamamı Ödendi</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeRentalModal()" class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-4 py-2.5 text-xs font-bold text-slate-200 cursor-pointer">
+            İptal
+          </button>
+          <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-500 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg cursor-pointer">
+            Kiralamayı Kaydet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. ARAC EKLEME / DUZENLEME MODALI                                     -->
+  <!-- ===================================================================== -->
+  <div id="vehicle-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-xl rounded-2xl border border-slate-700 bg-panel p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="text-lg font-extrabold text-white">Araç Kaydı</h3>
+        <button type="button" onclick="closeVehicleModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <form id="vehicle-form" onsubmit="saveVehicle(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="hidden" id="vehicle-edit-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Plaka *</label>
+          <input id="vehicle-plate" type="text" required placeholder="50 ABC 123" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Model Yılı *</label>
+          <input id="vehicle-year" type="number" required value="2024" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Marka *</label>
+          <input id="vehicle-brand" type="text" required placeholder="Toyota, Fiat, Renault..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Model / Paket *</label>
+          <input id="vehicle-model" type="text" required placeholder="Corolla 1.5 Dream" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Günlük Fiyat (₺) *</label>
+          <input id="vehicle-rate" type="number" required min="0" value="1800" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Güncel Kilometre</label>
+          <input id="vehicle-km" type="number" min="0" value="25000" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Vites & Yakıt</label>
+          <input id="vehicle-spec" type="text" value="Otomatik • Dizel" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Durum</label>
+          <select id="vehicle-status" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+            <option value="Müsait">Müsait</option>
+            <option value="Kirada">Kirada</option>
+            <option value="Bakımda">Bakımda</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeVehicleModal()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-slate-200 cursor-pointer">İptal</button>
+          <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-500 px-5 py-2 text-xs font-bold text-white cursor-pointer">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. MANUEL MUSTERI MODALI                                              -->
+  <!-- ===================================================================== -->
+  <div id="customer-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-panel p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="text-lg font-extrabold text-white">Müşteri Kartı</h3>
+        <button type="button" onclick="closeCustomerModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <form id="customer-form" onsubmit="saveManualCustomer(event)" class="space-y-3">
+        <input type="hidden" id="cust-edit-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Ad Soyad *</label>
+          <input id="cust-name" type="text" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Telefon *</label>
+            <input id="cust-phone" type="text" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">T.C. Kimlik / Pasaport No</label>
+            <input id="cust-tc" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Notlar / Adres / Ehliyet</label>
+          <textarea id="cust-notes" rows="3" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCustomerModal()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-slate-200 cursor-pointer">İptal</button>
+          <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-500 px-5 py-2 text-xs font-bold text-white cursor-pointer">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. MESAJ GONDER / TASLAK SECME MODALI                                 -->
+  <!-- ===================================================================== -->
+  <div id="message-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-xl rounded-2xl border border-slate-700 bg-panel p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Müşteri Mesaj Taslağı</h3>
+          <p id="msg-modal-subtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button type="button" onclick="closeMessageModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Taslak Seç</label>
+        <select id="msg-template-picker" onchange="applySelectedTemplateToModal()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+          <option value="reservation">Rezervasyon Onayı</option>
+          <option value="pickup">Teslim Hatırlatma</option>
+          <option value="return">İade & Teşekkür</option>
+          <option value="payment">Kalan Bakiye Hatırlatma</option>
+          <option value="location">Konum & Sözleşme Bilgisi</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Mesaj Metni (Göndermeden önce düzenleyebilirsiniz)</label>
+        <textarea id="msg-final-text" rows="6" class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-slate-100"></textarea>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" onclick="copyMessageText()" class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-4 py-2 text-xs font-bold text-white cursor-pointer">
+          Metni Kopyala
+        </button>
+        <button type="button" onclick="sendViaWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white cursor-pointer">
+          WhatsApp ile Gönder
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. SOZLESME & KIMLIK GORUNTULEME MODALI                               -->
+  <!-- ===================================================================== -->
+  <div id="protocol-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 overflow-y-auto">
+    <div id="protocol-modal-content" class="my-auto w-full max-w-3xl rounded-2xl border border-slate-700 bg-panel p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="no-print flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white">Araç Kiralama & Teslim Protokolü</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="rounded-xl bg-red-600 hover:bg-red-500 px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer">
+            Yazdır / PDF
+          </button>
+          <button type="button" onclick="closeProtocolModal()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="protocol-body" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ANA JAVASCRIPT UYGULAMA MANTIĞI                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'otorezerv_pro_intime_v1';
+    const SESSION_KEY = 'otorezerv_pro_session_v1';
+
+    // Varsayilan uygulama durumu ve ayarlari
+    function createDefaultState() {
+      return {
+        auth: {
+          username: 'admin',
+          password: '1234',
+        },
+        settings: {
+          companyName: 'In Time Rent A Car',
+          companySlogan: 'Filo, Rezervasyon, Müşteri & Kasa Yönetim Sistemi',
+          currency: '₺',
+          phone: '+90 (384) 000 00 00',
+          whatsapp: '905000000000',
+          taxInfo: 'Gülşehir V.D. • 1234567890',
+          email: 'info@intimerentacar.com',
+          address: 'Merkez Mah. Atatürk Bulvarı No: 42, Gülşehir / Nevşehir',
+          locations: 'Merkez Ofis, Nevşehir Kapadokya Havalimanı, Otogar Teslim, Adrese Teslim',
+          dailyKmLimit: 250,
+          kmOverageRate: 12,
+          graceMinutes: 60,
+          defaultExtraFee: 0,
+          defaultPaymentMethod: 'Nakit',
+          autoStatusEnabled: true,
+          contractTerms:
+            '1. Kiracı, aracı teslim aldığı kilometre, yakıt ve sağlamlık durumu ile sözleşme sonunda eksiksiz teslim etmeyi kabul eder.\n' +
+            '2. Günlük kilometre sınırının aşılması halinde sözleşmede belirtilen Günlük Kilometre Aşama Ücreti (₺/km) uygulanır.\n' +
+            '3. Trafik cezaları, HGS/OGS geçişleri ve kiralama süresindeki hasar/eksiklerden kiracı sorumludur.',
+          messageTemplates: {
+            reservation:
+              'Sayın {musteri_adi}, {firma_adi} rezervasyonunuz oluşturulmuştur. Araç: {arac_plaka} | Alış: {alis_tarihi} | İade: {iade_tarihi} | Toplam: {tutar}.',
+            pickup:
+              'Sayın {musteri_adi}, {alis_tarihi} tarihindeki {arac_plaka} plakalı araç tesliminiz için bilgilendirme mesajıdır. Kalan bakiye: {kalan_bakiye} ({firma_adi}).',
+            return:
+              'Sayın {musteri_adi}, {arac_plaka} plakalı aracın iadesi için teşekkür ederiz. {firma_adi} olarak tekrar bekleriz.',
+            payment:
+              'Sayın {musteri_adi}, {arac_plaka} plakalı kiralamanıza ait güncel kalan bakiye: {kalan_bakiye}. Detaylar için {firma_adi} ile iletişime geçebilirsiniz.',
+            location:
+              '{firma_adi} teslim noktası ve iletişim bilgileri için bizimle iletişime geçebilirsiniz. Müşteri: {musteri_adi} | Plaka: {arac_plaka}.',
+          },
+        },
+        vehicles: [
+          {
+            id: 'veh-1',
+            plate: '50 IT 101',
+            year: 2024,
+            brand: 'Toyota',
+            model: 'Corolla 1.5 Dream',
+            dailyRate: 1950,
+            km: 18400,
+            spec: 'Otomatik • Hibrit',
+            status: 'Müsait',
+          },
+          {
+            id: 'veh-2',
+            plate: '50 IT 202',
+            year: 2023,
+            brand: 'Fiat',
+            model: 'Egea Cross 1.6 Urban',
+            dailyRate: 1550,
+            km: 34200,
+            spec: 'Otomatik • Dizel',
+            status: 'Kirada',
+          },
+          {
+            id: 'veh-3',
+            plate: '50 IT 303',
+            year: 2024,
+            brand: 'Renault',
+            model: 'Clio 1.0 TCe Touch',
+            dailyRate: 1400,
+            km: 11900,
+            spec: 'Otomatik • Benzin',
+            status: 'Müsait',
+          },
+        ],
+        customers: [
+          {
+            id: 'cust-1',
+            name: 'Mehmet Kaya',
+            phone: '0532 555 11 22',
+            tc: '12345678901',
+            notes: 'Kapadokya bölgesi düzenli müşteri.',
+            idImage: null,
+            idFileName: '',
+          },
+          {
+            id: 'cust-2',
+            name: 'Ayşe Demir',
+            phone: '0544 444 99 88',
+            tc: '98765432109',
+            notes: 'Havalimanı teslim tercih ediyor.',
+            idImage: null,
+            idFileName: '',
+          },
+        ],
+        rentals: [],
+      };
+    }
+
+    function seedInitialRentals(state) {
+      const now = new Date();
+      const yesterdayPickup = new Date(now.getTime() - 28 * 3600 * 1000);
+      const tomorrowReturn = new Date(now.getTime() + 20 * 3600 * 1000);
+
+      const futurePickup = new Date(now.getTime() + 48 * 3600 * 1000);
+      const futureReturn = new Date(now.getTime() + 96 * 3600 * 1000);
+
+      state.rentals = [
+        {
+          id: 'rent-101',
+          customerId: 'cust-1',
+          customerName: 'Mehmet Kaya',
+          customerPhone: '0532 555 11 22',
+          customerTc: '12345678901',
+          customerNotes: 'Kapadokya bölgesi düzenli müşteri.',
+          vehicleId: 'veh-2',
+          vehicleLabel: '50 IT 202 • Fiat Egea Cross 1.6 Urban',
+          pickupDateTime: toLocalInputValue(yesterdayPickup),
+          returnDateTime: toLocalInputValue(tomorrowReturn),
+          pickupLocation: 'Nevşehir Kapadokya Havalimanı',
+          returnLocation: 'Merkez Ofis',
+          startKm: 34200,
+          days: 2,
+          dailyRate: 1550,
+          extraFee: 200,
+          kmOverageFee: 12,
+          depositPaid: 1000,
+          pickupPaid: 1300,
+          totalFee: 3300,
+          remainingBalance: 1000,
+          paymentMethod: 'Kredi Kartı',
+          paymentStatus: 'Kapora Alındı (Kalan Var)',
+          status: 'Kirada',
+          manualStatusOverride: false,
+          idImage: null,
+        },
+        {
+          id: 'rent-102',
+          customerId: 'cust-2',
+          customerName: 'Ayşe Demir',
+          customerPhone: '0544 444 99 88',
+          customerTc: '98765432109',
+          customerNotes: 'Havalimanı teslim tercih ediyor.',
+          vehicleId: 'veh-1',
+          vehicleLabel: '50 IT 101 • Toyota Corolla 1.5 Dream',
+          pickupDateTime: toLocalInputValue(futurePickup),
+          returnDateTime: toLocalInputValue(futureReturn),
+          pickupLocation: 'Merkez Ofis',
+          returnLocation: 'Merkez Ofis',
+          startKm: 18400,
+          days: 2,
+          dailyRate: 1950,
+          extraFee: 0,
+          kmOverageFee: 12,
+          depositPaid: 1500,
+          pickupPaid: 2400,
+          totalFee: 3900,
+          remainingBalance: 0,
+          paymentMethod: 'Havale/EFT',
+          paymentStatus: 'Tamamı Ödendi',
+          status: 'Gelecek Rezerve',
+          manualStatusOverride: false,
+          idImage: null,
+        },
+      ];
+    }
+
+    let appState = loadAppState();
+    let activeMessageRental = null;
+    let currentScannedImageData = null;
+    let currentScannedFileName = '';
+    let modalScannedImageData = null;
+    let modalScannedFileName = '';
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = createDefaultState();
+          return {
+            ...base,
+            ...parsed,
+            auth: { ...base.auth, ...(parsed.auth || {}) },
+            settings: {
+              ...base.settings,
+              ...(parsed.settings || {}),
+              messageTemplates: {
+                ...base.settings.messageTemplates,
+                ...((parsed.settings && parsed.settings.messageTemplates) || {}),
+              },
+            },
+          };
+        }
+      } catch (e) {
+        console.error('Veri okuma hatası:', e);
+      }
+      const initial = createDefaultState();
+      seedInitialRentals(initial);
+      saveAppState(initial);
+      return initial;
+    }
+
+    function saveAppState(state = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Depolama alanı dolu olabilir (büyük kimlik görselleri boyutunu kontrol edin).', 'error');
+      }
+    }
+
+    function toLocalInputValue(dateObj) {
+      const d = new Date(dateObj.getTime() - dateObj.getTimezoneOffset() * 60000);
+      return d.toISOString().slice(0, 16);
+    }
+
+    function formatDateTimeTR(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString('tr-TR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    function formatMoney(num) {
+      const val = Number(num) || 0;
+      const sym = appState.settings.currency || '₺';
+      return `${val.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ${sym}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'border-red-500/50 bg-red-950/95 text-red-100'
+          : type === 'success'
+          ? 'border-emerald-500/50 bg-emerald-950/95 text-emerald-100'
+          : 'border-slate-700 bg-slate-900/95 text-slate-100';
+      el.className = `rounded-xl border ${colors} px-4 py-3 text-xs font-semibold shadow-xl transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    // =====================================================================
+    // KIMLIK DOGRULAMA (LOGIN GATE)
+    // =====================================================================
+    function checkAuthSession() {
+      const authed = sessionStorage.getItem(SESSION_KEY) === 'true';
+      document.getElementById('login-company-title').textContent = appState.settings.companyName || 'In Time Rent A Car';
+      if (authed) {
+        document.getElementById('auth-gate').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        applyBrandingAndSettingsUI();
+        renderAll();
+      } else {
+        document.getElementById('auth-gate').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('toggle-login-pass').addEventListener('click', () => {
+      const inp = document.getElementById('login-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+
+      if (u === appState.auth.username && p === appState.auth.password) {
+        errBox.classList.add('hidden');
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        document.getElementById('login-password').value = '';
+        checkAuthSession();
+        showToast(`Hoş geldiniz, ${u}!`, 'success');
+      } else {
+        errBox.textContent = 'Kullanıcı adı veya şifre hatalı. Lütfen tekrar deneyin.';
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    function logoutApp() {
+      sessionStorage.removeItem(SESSION_KEY);
+      checkAuthSession();
+    }
+
+    // =====================================================================
+    // SEKME & MARKA YONETIMI
+    // =====================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-red-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      renderAll();
+    }
+
+    function switchSettingsSubtab(subName) {
+      document.querySelectorAll('.settings-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`subtab-${subName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.settings-subtab').forEach((btn) => {
+        const active = btn.dataset.subtab === subName;
+        btn.className = active
+          ? 'settings-subtab rounded-xl bg-red-600 text-white px-3.5 py-2 text-xs font-bold cursor-pointer'
+          : 'settings-subtab rounded-xl bg-slate-800 text-slate-300 hover:text-white px-3.5 py-2 text-xs font-semibold cursor-pointer';
+      });
+    }
+
+    function applyBrandingAndSettingsUI() {
+      const s = appState.settings;
+      document.title = `OtoRezerv Pro | ${s.companyName}`;
+      document.getElementById('header-company-name').textContent = s.companyName;
+      document.getElementById('header-company-sub').textContent = s.companySlogan;
+      document.getElementById('header-active-user').textContent = appState.auth.username;
+      document.getElementById('login-company-title').textContent = s.companyName;
+
+      // Ayarlar formlarini doldur
+      document.getElementById('set-company-name').value = s.companyName;
+      document.getElementById('set-company-slogan').value = s.companySlogan;
+      document.getElementById('set-currency').value = s.currency;
+      document.getElementById('set-phone').value = s.phone;
+      document.getElementById('set-whatsapp').value = s.whatsapp;
+      document.getElementById('set-tax').value = s.taxInfo;
+      document.getElementById('set-email').value = s.email;
+      document.getElementById('set-address').value = s.address;
+      document.getElementById('set-locations').value = s.locations;
+
+      document.getElementById('set-daily-km-limit').value = s.dailyKmLimit;
+      document.getElementById('set-km-overage-rate').value = s.kmOverageRate;
+      document.getElementById('set-grace-minutes').value = s.graceMinutes;
+      document.getElementById('set-default-extra').value = s.defaultExtraFee;
+      document.getElementById('set-default-method').value = s.defaultPaymentMethod;
+      document.getElementById('set-auto-status').checked = Boolean(s.autoStatusEnabled);
+
+      document.getElementById('tpl-reservation').value = s.messageTemplates.reservation;
+      document.getElementById('tpl-pickup').value = s.messageTemplates.pickup;
+      document.getElementById('tpl-return').value = s.messageTemplates.return;
+      document.getElementById('tpl-payment').value = s.messageTemplates.payment;
+      document.getElementById('tpl-location').value = s.messageTemplates.location;
+
+      document.getElementById('set-auth-username').value = appState.auth.username;
+      document.getElementById('set-auth-password').value = appState.auth.password;
+      document.getElementById('set-contract-terms').value = s.contractTerms;
+    }
+
+    function saveAllSettings() {
+      appState.settings.companyName = document.getElementById('set-company-name').value.trim() || 'In Time Rent A Car';
+      appState.settings.companySlogan = document.getElementById('set-company-slogan').value.trim();
+      appState.settings.currency = document.getElementById('set-currency').value.trim() || '₺';
+      appState.settings.phone = document.getElementById('set-phone').value.trim();
+      appState.settings.whatsapp = document.getElementById('set-whatsapp').value.trim();
+      appState.settings.taxInfo = document.getElementById('set-tax').value.trim();
+      appState.settings.email = document.getElementById('set-email').value.trim();
+      appState.settings.address = document.getElementById('set-address').value.trim();
+      appState.settings.locations = document.getElementById('set-locations').value.trim();
+
+      appState.settings.dailyKmLimit = Number(document.getElementById('set-daily-km-limit').value) || 250;
+      appState.settings.kmOverageRate = Number(document.getElementById('set-km-overage-rate').value) || 0;
+      appState.settings.graceMinutes = Number(document.getElementById('set-grace-minutes').value) || 0;
+      appState.settings.defaultExtraFee = Number(document.getElementById('set-default-extra').value) || 0;
+      appState.settings.defaultPaymentMethod = document.getElementById('set-default-method').value;
+      appState.settings.autoStatusEnabled = document.getElementById('set-auto-status').checked;
+
+      appState.settings.messageTemplates.reservation = document.getElementById('tpl-reservation').value;
+      appState.settings.messageTemplates.pickup = document.getElementById('tpl-pickup').value;
+      appState.settings.messageTemplates.return = document.getElementById('tpl-return').value;
+      appState.settings.messageTemplates.payment = document.getElementById('tpl-payment').value;
+      appState.settings.messageTemplates.location = document.getElementById('tpl-location').value;
+
+      const newUser = document.getElementById('set-auth-username').value.trim();
+      const newPass = document.getElementById('set-auth-password').value;
+      if (newUser && newPass) {
+        appState.auth.username = newUser;
+        appState.auth.password = newPass;
+      }
+
+      appState.settings.contractTerms = document.getElementById('set-contract-terms').value;
+
+      saveAppState();
+      applyBrandingAndSettingsUI();
+      renderAll();
+      showToast('Tüm firma, operasyon, güvenlik ve mesaj ayarları kaydedildi.', 'success');
+    }
+
+    // =====================================================================
+    // OTOMATIK KIRALAMA DURUMU & OTOMATIK ODEME DURUMU MANTIĞI
+    // =====================================================================
+    function computeAutoRentalStatus(pickupStr, returnStr) {
+      const now = new Date();
+      const pickup = pickupStr ? new Date(pickupStr) : null;
+      const ret = returnStr ? new Date(returnStr) : null;
+
+      if (!pickup || isNaN(pickup.getTime())) {
+        return { status: 'Gelecek Rezerve', reason: 'Alış tarihi bekleniyor' };
+      }
+      if (pickup > now) {
+        return { status: 'Gelecek Rezerve', reason: 'Alış zamanı henüz gelmedi → Gelecek Rezerve' };
+      }
+      if (ret && !isNaN(ret.getTime()) && ret < now) {
+        return { status: 'İade Alındı', reason: 'İade zamanı geçti → İade Alındı' };
+      }
+      return { status: 'Kirada', reason: 'Alış zamanı geçti ve iade henüz gelmedi → Kirada (Şu An Aktif)' };
+    }
+
+    function computeAutoPaymentStatus(totalFee, depositPaid, pickupPaid) {
+      const total = Math.max(0, Number(totalFee) || 0);
+      const paid = Math.max(0, (Number(depositPaid) || 0) + (Number(pickupPaid) || 0));
+
+      if (paid <= 0) {
+        return 'Ödeme Alınmadı (Teslimatta)';
+      }
+      if (total > 0 && paid >= total) {
+        return 'Tamamı Ödendi';
+      }
+      return 'Kapora Alındı (Kalan Var)';
+    }
+
+    function calculateRentalDays(pickupStr, returnStr) {
+      const p = new Date(pickupStr);
+      const r = new Date(returnStr);
+      if (isNaN(p.getTime()) || isNaN(r.getTime()) || r <= p) return 1;
+      const diffHours = (r - p) / (1000 * 60 * 60);
+      return Math.max(1, Math.ceil(diffHours / 24));
+    }
+
+    let isManualStatusOverride = false;
+
+    function markStatusManualOverride() {
+      isManualStatusOverride = true;
+      document.getElementById('auto-status-reason').textContent = 'Manuel durum seçildi';
+    }
+
+    function evaluateAutomaticRentalStatus() {
+      const pickupVal = document.getElementById('rental-pickup-dt').value;
+      const returnVal = document.getElementById('rental-return-dt').value;
+      const info = computeAutoRentalStatus(pickupVal, returnVal);
+
+      if (appState.settings.autoStatusEnabled && !isManualStatusOverride) {
+        document.getElementById('rental-status').value = info.status;
+        document.getElementById('auto-status-reason').textContent = info.reason;
+      } else {
+        document.getElementById('auto-status-reason').textContent = `Öneri: ${info.status}`;
+      }
+      recalculateRentalPricing();
+    }
+
+    function recalculateRentalPricing() {
+      const pickupVal = document.getElementById('rental-pickup-dt').value;
+      const returnVal = document.getElementById('rental-return-dt').value;
+      const days = calculateRentalDays(pickupVal, returnVal);
+
+      const dailyRate = Math.max(0, Number(document.getElementById('rental-daily-rate').value) || 0);
+      const extraFee = Math.max(0, Number(document.getElementById('rental-extra-fee').value) || 0);
+      const depositPaid = Math.max(0, Number(document.getElementById('rental-deposit-paid').value) || 0);
+      const pickupPaid = Math.max(0, Number(document.getElementById('rental-pickup-paid').value) || 0);
+
+      const totalFee = days * dailyRate + extraFee;
+      const remaining = Math.max(0, totalFee - (depositPaid + pickupPaid));
+
+      document.getElementById('rental-remaining-balance').value = remaining;
+      document.getElementById('calc-summary-pill').textContent = `Toplam: ${formatMoney(totalFee)} • Gün: ${days}`;
+
+      // Tutar girisine gore odeme durumunu otomatik isaretle
+      const autoPayStatus = computeAutoPaymentStatus(totalFee, depositPaid, pickupPaid);
+      document.getElementById('rental-payment-status').value = autoPayStatus;
+    }
+
+    function recalculateAllRentalsAuto() {
+      let updatedCount = 0;
+      appState.rentals.forEach((r) => {
+        if (!r.manualStatusOverride && r.status !== 'İptal Edildi') {
+          const next = computeAutoRentalStatus(r.pickupDateTime, r.returnDateTime).status;
+          if (r.status !== next) {
+            r.status = next;
+            updatedCount++;
+          }
+        }
+        r.paymentStatus = computeAutoPaymentStatus(r.totalFee, r.depositPaid, r.pickupPaid);
+        r.remainingBalance = Math.max(0, (Number(r.totalFee) || 0) - ((Number(r.depositPaid) || 0) + (Number(r.pickupPaid) || 0)));
+      });
+      saveAppState();
+      renderAll();
+      showToast(`Kontrol tamamlandı. ${updatedCount} kiralama durumu güncellendi.`, 'success');
+    }
+
+    // =====================================================================
+    // KIRALAMA MODAL & KAYIT ISLEMLERI
+    // =====================================================================
+    function openRentalModal(rentalId = null) {
+      isManualStatusOverride = false;
+      modalScannedImageData = null;
+      modalScannedFileName = '';
+      document.getElementById('rental-modal-doc-preview').classList.add('hidden');
+
+      // Musteri rehberi doldur
+      const custSel = document.getElementById('rental-customer-select');
+      custSel.innerHTML = '<option value="">-- Yeni / Manuel Müşteri --</option>';
+      appState.customers.forEach((c) => {
+        custSel.innerHTML += `<option value="${c.id}">${c.name} (${c.phone})</option>`;
+      });
+
+      // Arac listesi doldur
+      const vehSel = document.getElementById('rental-vehicle-id');
+      vehSel.innerHTML = '';
+      appState.vehicles.forEach((v) => {
+        vehSel.innerHTML += `<option value="${v.id}" data-rate="${v.dailyRate}" data-km="${v.km}">${v.plate} • ${v.brand} ${v.model} (${formatMoney(v.dailyRate)}/gün)</option>`;
+      });
+
+      // Lokasyon listeleri doldur
+      const locs = (appState.settings.locations || 'Merkez Ofis')
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean);
+      const pLoc = document.getElementById('rental-pickup-loc');
+      const rLoc = document.getElementById('rental-return-loc');
+      pLoc.innerHTML = locs.map((l) => `<option value="${l}">${l}</option>`).join('');
+      rLoc.innerHTML = locs.map((l) => `<option value="${l}">${l}</option>`).join('');
+
+      if (rentalId) {
+        const r = appState.rentals.find((item) => item.id === rentalId);
+        if (!r) return;
+        document.getElementById('rental-modal-title').textContent = 'Kiralamayı Düzenle';
+        document.getElementById('rental-edit-id').value = r.id;
+        document.getElementById('rental-customer-select').value = r.customerId || '';
+        document.getElementById('rental-customer-name').value = r.customerName;
+        document.getElementById('rental-customer-phone').value = r.customerPhone;
+        document.getElementById('rental-customer-tc').value = r.customerTc || '';
+        document.getElementById('rental-customer-notes').value = r.customerNotes || '';
+        document.getElementById('rental-vehicle-id').value = r.vehicleId;
+        document.getElementById('rental-pickup-dt').value = r.pickupDateTime;
+        document.getElementById('rental-return-dt').value = r.returnDateTime;
+        document.getElementById('rental-pickup-loc').value = r.pickupLocation || locs[0];
+        document.getElementById('rental-return-loc').value = r.returnLocation || locs[0];
+        document.getElementById('rental-start-km').value = r.startKm || 0;
+        document.getElementById('rental-daily-rate').value = r.dailyRate;
+        document.getElementById('rental-extra-fee').value = r.extraFee;
+        document.getElementById('rental-km-overage-fee').value = r.kmOverageFee ?? appState.settings.kmOverageRate;
+        document.getElementById('rental-deposit-paid').value = r.depositPaid ?? 0;
+        document.getElementById('rental-pickup-paid').value = r.pickupPaid ?? 0;
+        document.getElementById('rental-payment-method').value = r.paymentMethod || appState.settings.defaultPaymentMethod;
+        document.getElementById('rental-status').value = r.status;
+        isManualStatusOverride = Boolean(r.manualStatusOverride);
+        if (r.idImage) {
+          modalScannedImageData = r.idImage;
+          document.getElementById('rental-modal-doc-preview').classList.remove('hidden');
+          document.getElementById('rental-modal-doc-img').src = r.idImage;
+        }
+        recalculateRentalPricing();
+      } else {
+        document.getElementById('rental-modal-title').textContent = 'Yeni Kiralama / Rezervasyon';
+        document.getElementById('rental-edit-id').value = '';
+        document.getElementById('rental-customer-name').value = '';
+        document.getElementById('rental-customer-phone').value = '';
+        document.getElementById('rental-customer-tc').value = '';
+        document.getElementById('rental-customer-notes').value = '';
+
+        const now = new Date();
+        const plus2Days = new Date(now.getTime() + 48 * 3600 * 1000);
+        document.getElementById('rental-pickup-dt').value = toLocalInputValue(now);
+        document.getElementById('rental-return-dt').value = toLocalInputValue(plus2Days);
+
+        const firstVeh = appState.vehicles[0];
+        document.getElementById('rental-daily-rate').value = firstVeh ? firstVeh.dailyRate : 1500;
+        document.getElementById('rental-start-km').value = firstVeh ? firstVeh.km : 0;
+        document.getElementById('rental-extra-fee').value = appState.settings.defaultExtraFee || 0;
+        document.getElementById('rental-km-overage-fee').value = appState.settings.kmOverageRate ?? 12;
+        document.getElementById('rental-deposit-paid').value = 0;
+        document.getElementById('rental-pickup-paid').value = 0;
+        document.getElementById('rental-payment-method').value = appState.settings.defaultPaymentMethod || 'Nakit';
+
+        evaluateAutomaticRentalStatus();
+      }
+
+      const modal = document.getElementById('rental-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRentalModal() {
+      const modal = document.getElementById('rental-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fillCustomerFromSelect() {
+      const id = document.getElementById('rental-customer-select').value;
+      if (!id) return;
+      const c = appState.customers.find((item) => item.id === id);
+      if (!c) return;
+      document.getElementById('rental-customer-name').value = c.name || '';
+      document.getElementById('rental-customer-phone').value = c.phone || '';
+      document.getElementById('rental-customer-tc').value = c.tc || '';
+      document.getElementById('rental-customer-notes').value = c.notes || '';
+      if (c.idImage) {
+        modalScannedImageData = c.idImage;
+        document.getElementById('rental-modal-doc-preview').classList.remove('hidden');
+        document.getElementById('rental-modal-doc-img').src = c.idImage;
+        document.getElementById('rental-modal-doc-status').textContent = 'Müşteriye kayıtlı kimlik görseli mevcut';
+      }
+    }
+
+    function onVehicleChange() {
+      const sel = document.getElementById('rental-vehicle-id');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt) return;
+      document.getElementById('rental-daily-rate').value = opt.dataset.rate || 0;
+      document.getElementById('rental-start-km').value = opt.dataset.km || 0;
+      recalculateRentalPricing();
+    }
+
+    function saveRental(e) {
+      e.preventDefault();
+      const editId = document.getElementById('rental-edit-id').value;
+      const customerName = document.getElementById('rental-customer-name').value.trim();
+      const customerPhone = document.getElementById('rental-customer-phone').value.trim();
+      const customerTc = document.getElementById('rental-customer-tc').value.trim();
+      const customerNotes = document.getElementById('rental-customer-notes').value.trim();
+
+      const vehId = document.getElementById('rental-vehicle-id').value;
+      const veh = appState.vehicles.find((v) => v.id === vehId);
+      const vehicleLabel = veh ? `${veh.plate} • ${veh.brand} ${veh.model}` : 'Araç Seçilmedi';
+
+      const pickupDateTime = document.getElementById('rental-pickup-dt').value;
+      const returnDateTime = document.getElementById('rental-return-dt').value;
+      const days = calculateRentalDays(pickupDateTime, returnDateTime);
+      const dailyRate = Math.max(0, Number(document.getElementById('rental-daily-rate').value) || 0);
+      const extraFee = Math.max(0, Number(document.getElementById('rental-extra-fee').value) || 0);
+      const kmOverageFee = Math.max(0, Number(document.getElementById('rental-km-overage-fee').value) || 0);
+      const depositPaid = Math.max(0, Number(document.getElementById('rental-deposit-paid').value) || 0);
+      const pickupPaid = Math.max(0, Number(document.getElementById('rental-pickup-paid').value) || 0);
+
+      const totalFee = days * dailyRate + extraFee;
+      const remainingBalance = Math.max(0, totalFee - (depositPaid + pickupPaid));
+      const paymentStatus = computeAutoPaymentStatus(totalFee, depositPaid, pickupPaid);
+      const status = document.getElementById('rental-status').value;
+
+      // Musteriyi otomatik rehbere ekle/guncelle (kimlik gorseli varsa sakla)
+      let customerId = document.getElementById('rental-customer-select').value;
+      let existingCust = appState.customers.find(
+        (c) => (customerTc && c.tc === customerTc) || c.name.toLowerCase() === customerName.toLowerCase()
+      );
+      if (existingCust) {
+        existingCust.phone = customerPhone || existingCust.phone;
+        existingCust.tc = customerTc || existingCust.tc;
+        existingCust.notes = customerNotes || existingCust.notes;
+        if (modalScannedImageData) {
+          existingCust.idImage = modalScannedImageData;
+          existingCust.idFileName = modalScannedFileName || 'kimlik.jpg';
+        }
+        customerId = existingCust.id;
+      } else {
+        customerId = `cust-${Date.now()}`;
+        appState.customers.unshift({
+          id: customerId,
+          name: customerName,
+          phone: customerPhone,
+          tc: customerTc,
+          notes: customerNotes,
+          idImage: modalScannedImageData || null,
+          idFileName: modalScannedFileName || '',
+        });
+      }
+
+      const rentalObj = {
+        id: editId || `rent-${Date.now()}`,
+        customerId,
+        customerName,
+        customerPhone,
+        customerTc,
+        customerNotes,
+        vehicleId: vehId,
+        vehicleLabel,
+        pickupDateTime,
+        returnDateTime,
+        pickupLocation: document.getElementById('rental-pickup-loc').value,
+        returnLocation: document.getElementById('rental-return-loc').value,
+        startKm: Number(document.getElementById('rental-start-km').value) || 0,
+        days,
+        dailyRate,
+        extraFee,
+        kmOverageFee,
+        depositPaid,
+        pickupPaid,
+        totalFee,
+        remainingBalance,
+        paymentMethod: document.getElementById('rental-payment-method').value,
+        paymentStatus,
+        status,
+        manualStatusOverride: isManualStatusOverride,
+        idImage: modalScannedImageData || (existingCust ? existingCust.idImage : null),
+      };
+
+      if (editId) {
+        appState.rentals = appState.rentals.map((r) => (r.id === editId ? rentalObj : r));
+      } else {
+        appState.rentals.unshift(rentalObj);
+      }
+
+      // Arac durumunu kiralamaya gore senkronize et
+      if (veh) {
+        if (status === 'Kirada') veh.status = 'Kirada';
+        else if (status === 'İade Alındı' || status === 'İptal Edildi') veh.status = 'Müsait';
+      }
+
+      saveAppState();
+      closeRentalModal();
+      renderAll();
+      showToast('Kiralama kaydedildi ve müşteri rehberi güncellendi.', 'success');
+    }
+
+    function deleteRental(id) {
+      appState.rentals = appState.rentals.filter((r) => r.id !== id);
+      saveAppState();
+      renderAll();
+      showToast('Kiralama kaydı silindi.', 'info');
+    }
+
+    // =====================================================================
+    // KIMLIK / BELGE RESIM ANALIZI & BELLEGE KAYDETME
+    // =====================================================================
+    function parseIdentityText(rawText, fileName = '') {
+      const cleanText = (rawText || '').replace(/\r/g, '\n');
+      const tcMatch = cleanText.match(/\b([1-9][0-9]{10})\b/);
+      const tc = tcMatch ? tcMatch[1] : '';
+
+      const dateMatches = cleanText.match(/\b\d{2}[./-]\d{2}[./-]\d{4}\b/g) || [];
+      const serialMatch = cleanText.match(/\b[A-Z]\d{2}[A-Z0-9]{6}\b/i);
+
+      // Ad Soyad cikarma girisimi
+      let name = '';
+      const lines = cleanText
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.length > 2);
+
+      for (let i = 0; i < lines.length; i++) {
+        if (/ad\s*soyad|adı\s*soyadı|given name|surname/i.test(lines[i]) && lines[i + 1]) {
+          name = lines[i + 1].replace(/[^A-Za-zÇçĞğİıÖöŞşÜü\s]/g, '').trim();
+          break;
+        }
+      }
+      if (!name) {
+        const candidateLine = lines.find(
+          (l) =>
+            /^[A-ZÇĞİÖŞÜ\s]{5,40}$/.test(l) &&
+            !/TÜRKİYE|CUMHURİYETİ|KİMLİK|KARTI|IDENTITY|CARD|REPUBLIC/i.test(l)
+        );
+        if (candidateLine) name = candidateLine.trim();
+      }
+
+      if (!name && fileName) {
+        const base = fileName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        if (!/kimlik|scan|belge|id|img/i.test(base) && base.length > 2) {
+          name = base;
+        }
+      }
+
+      const metaParts = [];
+      if (dateMatches.length) metaParts.push(`Tarih: ${dateMatches.join(', ')}`);
+      if (serialMatch) metaParts.push(`Seri No: ${serialMatch[0].toUpperCase()}`);
+
+      return {
+        name,
+        tc,
+        meta: metaParts.join(' • '),
+        notes: cleanText.trim(),
+      };
+    }
+
+    async function runOcrOnImage(dataUrl, fileName, onProgress) {
+      if (typeof Tesseract !== 'undefined' && Tesseract.recognize) {
+        try {
+          if (onProgress) onProgress('Kimlik metni okunuyor (OCR)...');
+          const res = await Tesseract.recognize(dataUrl, 'tur+eng', {
+            logger: (m) => {
+              if (m.status === 'recognizing text' && typeof m.progress === 'number' && onProgress) {
+                onProgress(`Metin analiz ediliyor: %${Math.round(m.progress * 100)}`);
+              }
+            },
+          });
+          const text = (res && res.data && res.data.text) || '';
+          if (onProgress) onProgress('Analiz tamamlandı. Alanlar dolduruldu.');
+          return parseIdentityText(text, fileName);
+        } catch (err) {
+          if (onProgress) onProgress('Görsel belleğe kaydedildi (Çevrimdışı OCR fallback kullanıldı).');
+          return parseIdentityText('', fileName);
+        }
+      }
+      if (onProgress) onProgress('Görsel belleğe kaydedildi.');
+      return parseIdentityText('', fileName);
+    }
+
+    function handleDocumentScanFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      currentScannedFileName = file.name;
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        currentScannedImageData = ev.target.result;
+        document.getElementById('doc-scanner-preview-box').classList.remove('hidden');
+        document.getElementById('doc-scanner-preview-img').src = currentScannedImageData;
+        document.getElementById('ocr-status-badge').textContent = 'Analiz Ediliyor...';
+
+        const parsed = await runOcrOnImage(currentScannedImageData, file.name, (msg) => {
+          document.getElementById('scan-ocr-progress').textContent = msg;
+        });
+
+        if (parsed.name) document.getElementById('scan-name').value = parsed.name;
+        if (parsed.tc) document.getElementById('scan-tc').value = parsed.tc;
+        if (parsed.meta) document.getElementById('scan-meta').value = parsed.meta;
+        if (parsed.notes) {
+          document.getElementById('scan-notes').value = parsed.notes;
+        } else {
+          document.getElementById('scan-notes').value = `Kimlik görseli: ${file.name} (${parsed.meta || 'Bellekte kayıtlı'})`;
+        }
+        document.getElementById('ocr-status-badge').textContent = 'Görsel Bellekte Hazır';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearScannedDoc() {
+      currentScannedImageData = null;
+      currentScannedFileName = '';
+      document.getElementById('doc-scanner-input').value = '';
+      document.getElementById('doc-scanner-preview-box').classList.add('hidden');
+      document.getElementById('scan-name').value = '';
+      document.getElementById('scan-tc').value = '';
+      document.getElementById('scan-phone').value = '';
+      document.getElementById('scan-meta').value = '';
+      document.getElementById('scan-notes').value = '';
+      document.getElementById('scan-ocr-progress').textContent = 'Temizlendi.';
+    }
+
+    function saveScannedCustomer() {
+      const name = document.getElementById('scan-name').value.trim();
+      const tc = document.getElementById('scan-tc').value.trim();
+      const phone = document.getElementById('scan-phone').value.trim();
+      const meta = document.getElementById('scan-meta').value.trim();
+      const notes = document.getElementById('scan-notes').value.trim();
+
+      if (!name) {
+        showToast('Lütfen en azından müşteri Ad Soyad bilgisini girin veya kontrol edin.', 'error');
+        return;
+      }
+
+      const fullNote = [meta, notes].filter(Boolean).join(' | ');
+      appState.customers.unshift({
+        id: `cust-${Date.now()}`,
+        name,
+        phone: phone || '-',
+        tc: tc || '-',
+        notes: fullNote,
+        idImage: currentScannedImageData || null,
+        idFileName: currentScannedFileName || '',
+      });
+
+      saveAppState();
+      renderCustomersGrid();
+      clearScannedDoc();
+      showToast(`${name} müşteri listesine kimlik görseliyle kaydedildi.`, 'success');
+    }
+
+    function handleModalIdScan(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      modalScannedFileName = file.name;
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        modalScannedImageData = ev.target.result;
+        document.getElementById('rental-modal-doc-preview').classList.remove('hidden');
+        document.getElementById('rental-modal-doc-img').src = modalScannedImageData;
+        document.getElementById('rental-modal-doc-status').textContent = 'Kimlik görseli analiz ediliyor...';
+
+        const parsed = await runOcrOnImage(modalScannedImageData, file.name, (msg) => {
+          document.getElementById('rental-modal-doc-meta').textContent = msg;
+        });
+
+        if (parsed.name && !document.getElementById('rental-customer-name').value) {
+          document.getElementById('rental-customer-name').value = parsed.name;
+        }
+        if (parsed.tc && !document.getElementById('rental-customer-tc').value) {
+          document.getElementById('rental-customer-tc').value = parsed.tc;
+        }
+        if (parsed.meta || parsed.notes) {
+          const prev = document.getElementById('rental-customer-notes').value;
+          const extra = [parsed.meta, parsed.notes.slice(0, 120)].filter(Boolean).join(' • ');
+          document.getElementById('rental-customer-notes').value = prev ? `${prev} | ${extra}` : extra;
+        }
+        document.getElementById('rental-modal-doc-status').textContent = 'Kimlik görseli belleğe kaydedilmeye hazır';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =====================================================================
+    // FILO & MANUEL MUSTERI ISLEMLERI
+    // =====================================================================
+    function openVehicleModal(vehId = null) {
+      if (vehId) {
+        const v = appState.vehicles.find((item) => item.id === vehId);
+        if (!v) return;
+        document.getElementById('vehicle-edit-id').value = v.id;
+        document.getElementById('vehicle-plate').value = v.plate;
+        document.getElementById('vehicle-year').value = v.year;
+        document.getElementById('vehicle-brand').value = v.brand;
+        document.getElementById('vehicle-model').value = v.model;
+        document.getElementById('vehicle-rate').value = v.dailyRate;
+        document.getElementById('vehicle-km').value = v.km;
+        document.getElementById('vehicle-spec').value = v.spec;
+        document.getElementById('vehicle-status').value = v.status;
+      } else {
+        document.getElementById('vehicle-edit-id').value = '';
+        document.getElementById('vehicle-plate').value = '';
+        document.getElementById('vehicle-year').value = 2024;
+        document.getElementById('vehicle-brand').value = '';
+        document.getElementById('vehicle-model').value = '';
+        document.getElementById('vehicle-rate').value = 1600;
+        document.getElementById('vehicle-km').value = 0;
+        document.getElementById('vehicle-spec').value = 'Otomatik • Dizel';
+        document.getElementById('vehicle-status').value = 'Müsait';
+      }
+      const m = document.getElementById('vehicle-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeVehicleModal() {
+      const m = document.getElementById('vehicle-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveVehicle(e) {
+      e.preventDefault();
+      const editId = document.getElementById('vehicle-edit-id').value;
+      const item = {
+        id: editId || `veh-${Date.now()}`,
+        plate: document.getElementById('vehicle-plate').value.trim().toUpperCase(),
+        year: Number(document.getElementById('vehicle-year').value) || 2024,
+        brand: document.getElementById('vehicle-brand').value.trim(),
+        model: document.getElementById('vehicle-model').value.trim(),
+        dailyRate: Number(document.getElementById('vehicle-rate').value) || 0,
+        km: Number(document.getElementById('vehicle-km').value) || 0,
+        spec: document.getElementById('vehicle-spec').value.trim(),
+        status: document.getElementById('vehicle-status').value,
+      };
+      if (editId) {
+        appState.vehicles = appState.vehicles.map((v) => (v.id === editId ? item : v));
+      } else {
+        appState.vehicles.unshift(item);
+      }
+      saveAppState();
+      closeVehicleModal();
+      renderAll();
+      showToast('Araç kaydı güncellendi.', 'success');
+    }
+
+    function deleteVehicle(id) {
+      appState.vehicles = appState.vehicles.filter((v) => v.id !== id);
+      saveAppState();
+      renderAll();
+      showToast('Araç silindi.', 'info');
+    }
+
+    function openCustomerModal(custId = null) {
+      if (custId) {
+        const c = appState.customers.find((item) => item.id === custId);
+        if (!c) return;
+        document.getElementById('cust-edit-id').value = c.id;
+        document.getElementById('cust-name').value = c.name;
+        document.getElementById('cust-phone').value = c.phone;
+        document.getElementById('cust-tc').value = c.tc;
+        document.getElementById('cust-notes').value = c.notes;
+      } else {
+        document.getElementById('cust-edit-id').value = '';
+        document.getElementById('cust-name').value = '';
+        document.getElementById('cust-phone').value = '';
+        document.getElementById('cust-tc').value = '';
+        document.getElementById('cust-notes').value = '';
+      }
+      const m = document.getElementById('customer-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeCustomerModal() {
+      const m = document.getElementById('customer-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveManualCustomer(e) {
+      e.preventDefault();
+      const editId = document.getElementById('cust-edit-id').value;
+      if (editId) {
+        appState.customers = appState.customers.map((c) =>
+          c.id === editId
+            ? {
+                ...c,
+                name: document.getElementById('cust-name').value.trim(),
+                phone: document.getElementById('cust-phone').value.trim(),
+                tc: document.getElementById('cust-tc').value.trim(),
+                notes: document.getElementById('cust-notes').value.trim(),
+              }
+            : c
+        );
+      } else {
+        appState.customers.unshift({
+          id: `cust-${Date.now()}`,
+          name: document.getElementById('cust-name').value.trim(),
+          phone: document.getElementById('cust-phone').value.trim(),
+          tc: document.getElementById('cust-tc').value.trim(),
+          notes: document.getElementById('cust-notes').value.trim(),
+          idImage: null,
+          idFileName: '',
+        });
+      }
+      saveAppState();
+      closeCustomerModal();
+      renderCustomersGrid();
+      showToast('Müşteri kaydedildi.', 'success');
+    }
+
+    function deleteCustomer(id) {
+      appState.customers = appState.customers.filter((c) => c.id !== id);
+      saveAppState();
+      renderCustomersGrid();
+      showToast('Müşteri silindi.', 'info');
+    }
+
+    // =====================================================================
+    // MESAJ TASLAKLARI GONDERME / KOPYALAMA
+    // =====================================================================
+    function openMessageModalForRental(rentalId) {
+      const r = appState.rentals.find((item) => item.id === rentalId);
+      if (!r) return;
+      activeMessageRental = r;
+      document.getElementById('msg-modal-subtitle').textContent = `${r.customerName} • ${r.vehicleLabel}`;
+      document.getElementById('msg-template-picker').value = 'reservation';
+      applySelectedTemplateToModal();
+      const m = document.getElementById('message-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeMessageModal() {
+      const m = document.getElementById('message-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function applySelectedTemplateToModal() {
+      if (!activeMessageRental) return;
+      const key = document.getElementById('msg-template-picker').value;
+      const rawTpl = appState.settings.messageTemplates[key] || '';
+      const r = activeMessageRental;
+
+      const filled = rawTpl
+        .replaceAll('{musteri_adi}', r.customerName || '')
+        .replaceAll('{arac_plaka}', r.vehicleLabel || '')
+        .replaceAll('{alis_tarihi}', formatDateTimeTR(r.pickupDateTime))
+        .replaceAll('{iade_tarihi}', formatDateTimeTR(r.returnDateTime))
+        .replaceAll('{tutar}', formatMoney(r.totalFee))
+        .replaceAll('{kalan_bakiye}', formatMoney(r.remainingBalance))
+        .replaceAll('{firma_adi}', appState.settings.companyName || 'In Time Rent A Car');
+
+      document.getElementById('msg-final-text').value = filled;
+    }
+
+    function copyMessageText() {
+      const ta = document.getElementById('msg-final-text');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Mesaj taslağı panoya kopyalandı.', 'success');
+    }
+
+    function sendViaWhatsApp() {
+      const text = encodeURIComponent(document.getElementById('msg-final-text').value);
+      const rawPhone = (activeMessageRental && activeMessageRental.customerPhone) || '';
+      let digits = rawPhone.replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '90' + digits.slice(1);
+      if (digits.length === 10) digits = '90' + digits;
+      const url = digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // =====================================================================
+    // PROTOKOL & KIMLIK GORUNTULEME
+    // =====================================================================
+    function openProtocolModal(rentalId) {
+      const r = appState.rentals.find((item) => item.id === rentalId);
+      if (!r) return;
+      const s = appState.settings;
+      const body = document.getElementById('protocol-body');
+
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-4">
+          <div class="flex items-center gap-3">
+            <img src="in-time-rent-a-car.ico" alt="Logo" class="h-12 w-12 object-contain rounded-lg bg-slate-900 p-1" onerror="this.style.display='none'" />
+            <div>
+              <div class="text-lg font-extrabold">${s.companyName}</div>
+              <div class="text-xs text-slate-400">${s.address} • ${s.phone}</div>
+            </div>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-bold text-red-400">ARAÇ KİRALAMA & TESLİM PROTOKOLÜ</div>
+            <div class="text-slate-400">Kayıt No: ${r.id}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+          <div>
+            <div class="font-bold text-slate-300 mb-1">Müşteri Bilgileri</div>
+            <div>Ad Soyad: <strong>${r.customerName}</strong></div>
+            <div>Telefon: ${r.customerPhone}</div>
+            <div>T.C. / Pasaport: ${r.customerTc || '-'}</div>
+            <div>Not: ${r.customerNotes || '-'}</div>
+          </div>
+          <div>
+            <div class="font-bold text-slate-300 mb-1">Araç & Süre Bilgileri</div>
+            <div>Araç: <strong>${r.vehicleLabel}</strong></div>
+            <div>Alış: ${formatDateTimeTR(r.pickupDateTime)} (${r.pickupLocation})</div>
+            <div>İade: ${formatDateTimeTR(r.returnDateTime)} (${r.returnLocation})</div>
+            <div>Çıkış Km: ${r.startKm} km • Süre: ${r.days} Gün</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+          <div>
+            <div class="text-slate-400">Toplam Ücret</div>
+            <div class="font-bold text-white text-sm">${formatMoney(r.totalFee)}</div>
+          </div>
+          <div>
+            <div class="text-slate-400">Alınan Kapora + Kira Günü</div>
+            <div class="font-bold text-emerald-400 text-sm">${formatMoney((r.depositPaid || 0) + (r.pickupPaid || 0))}</div>
+          </div>
+          <div>
+            <div class="text-slate-400">Teslimde Kalan Bakiye</div>
+            <div class="font-bold text-amber-300 text-sm">${formatMoney(r.remainingBalance)}</div>
+          </div>
+          <div>
+            <div class="text-slate-400">Günlük Km Aşama Ücreti</div>
+            <div class="font-bold text-amber-200 text-sm">${formatMoney(r.kmOverageFee)}/km</div>
+          </div>
+        </div>
+
+        ${
+          r.idImage
+            ? `<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                 <div class="text-xs font-bold text-slate-300 mb-2">Kayıtlı Kimlik / Belge Görseli</div>
+                 <img src="${r.idImage}" alt="Kimlik Görseli" class="max-h-56 rounded-lg object-contain bg-slate-950" />
+               </div>`
+            : ''
+        }
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-xs whitespace-pre-line text-slate-300">
+          <div class="font-bold text-white mb-1">Sözleşme Şartları ve Taahhütname</div>
+          ${s.contractTerms}
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 pt-4 text-center text-xs text-slate-400">
+          <div class="border-t border-slate-700 pt-2">Kiracı Ad Soyad & İmza</div>
+          <div class="border-t border-slate-700 pt-2">${s.companyName} Yetkili İmza / Kaşe</div>
+        </div>
+      `;
+
+      const m = document.getElementById('protocol-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeProtocolModal() {
+      const m = document.getElementById('protocol-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =====================================================================
+    // CSV / JSON YEDEKLEME & SIFIRLAMA
+    // =====================================================================
+    function exportRentalsCSV() {
+      const headers = ['ID', 'Musteri', 'Telefon', 'TC', 'Arac', 'Alis', 'Iade', 'Durum', 'Toplam', 'Kapora', 'KiraGunuAlinan', 'KalanBakiye', 'KmAsamaUcreti', 'OdemeDurumu'];
+      const rows = appState.rentals.map((r) => [
+        r.id,
+        r.customerName,
+        r.customerPhone,
+        r.customerTc || '',
+        r.vehicleLabel,
+        r.pickupDateTime,
+        r.returnDateTime,
+        r.status,
+        r.totalFee,
+        r.depositPaid || 0,
+        r.pickupPaid || 0,
+        r.remainingBalance || 0,
+        r.kmOverageFee || 0,
+        r.paymentStatus,
+      ]);
+      const csvContent = '\uFEFF' + [headers, ...rows].map((row) => row.map((cell) => `"${String(cell ?? '').replaceAll('"', '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kiralamalar-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Kiralama listesi CSV/Excel formatında indirildi.', 'success');
+    }
+
+    function exportJSONBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `otorezerv-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Tam JSON yedeği indirildi.', 'success');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.settings && Array.isArray(parsed.vehicles) && Array.isArray(parsed.rentals)) {
+            appState = parsed;
+            saveAppState();
+            applyBrandingAndSettingsUI();
+            renderAll();
+            showToast('JSON yedeği başarıyla geri yüklendi.', 'success');
+          } else {
+            showToast('Geçersiz yedek dosyası formatı.', 'error');
+          }
+        } catch (err) {
+          showToast('JSON dosyası okunamadı.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadDemoData() {
+      const demo = createDefaultState();
+      seedInitialRentals(demo);
+      appState = demo;
+      saveAppState();
+      applyBrandingAndSettingsUI();
+      renderAll();
+      showToast('Örnek filo ve kiralama verileri yüklendi.', 'success');
+    }
+
+    function resetAllAppData() {
+      const fresh = createDefaultState();
+      fresh.rentals = [];
+      appState = fresh;
+      saveAppState();
+      applyBrandingAndSettingsUI();
+      renderAll();
+      showToast('Tüm veriler sıfırlandı.', 'info');
+    }
+
+    // =====================================================================
+    // GORUNUM RENDER FONKSIYONLARI
+    // =====================================================================
+    function statusBadgeClass(status) {
+      if (status === 'Kirada') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      if (status === 'Gelecek Rezerve') return 'bg-blue-500/15 text-blue-300 border-blue-500/30';
+      if (status === 'İade Alındı') return 'bg-slate-500/20 text-slate-300 border-slate-500/40';
+      return 'bg-red-500/15 text-red-300 border-red-500/30';
+    }
+
+    function renderSummary() {
+      const totalVehicles = appState.vehicles.length;
+      const activeRentals = appState.rentals.filter((r) => r.status === 'Kirada').length;
+      const availableVehicles = appState.vehicles.filter((v) => v.status === 'Müsait').length;
+      const reservedCount = appState.rentals.filter((r) => r.status === 'Gelecek Rezerve').length;
+
+      document.getElementById('summary-fleet-cards').innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs font-semibold text-slate-400">Kirada Olan Araçlar</div>
+          <div class="mt-1.5 text-2xl font-extrabold text-emerald-400">${activeRentals}</div>
+          <div class="mt-1 text-[11px] text-slate-500">Toplam filo: ${totalVehicles} araç</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs font-semibold text-slate-400">Müsait / Boşta Araçlar</div>
+          <div class="mt-1.5 text-2xl font-extrabold text-white">${availableVehicles}</div>
+          <div class="mt-1 text-[11px] text-slate-500">Teslime hazır araç sayısı</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs font-semibold text-slate-400">Gelecek Rezerveler</div>
+          <div class="mt-1.5 text-2xl font-extrabold text-blue-400">${reservedCount}</div>
+          <div class="mt-1 text-[11px] text-slate-500">Planlanan çıkışlar</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs font-semibold text-slate-400">Kayıtlı Müşteriler</div>
+          <div class="mt-1.5 text-2xl font-extrabold text-amber-300">${appState.customers.length}</div>
+          <div class="mt-1 text-[11px] text-slate-500">Kimlik & rehber kayıtları</div>
+        </div>
+      `;
+
+      const validRentals = appState.rentals.filter((r) => r.status !== 'İptal Edildi');
+      const totalRevenue = validRentals.reduce((acc, r) => acc + (Number(r.totalFee) || 0), 0);
+      const collectedRevenue = validRentals.reduce(
+        (acc, r) => acc + (Number(r.depositPaid) || 0) + (Number(r.pickupPaid) || 0),
+        0
+      );
+      const remainingBalance = validRentals.reduce((acc, r) => acc + (Number(r.remainingBalance) || 0), 0);
+
+      document.getElementById('summary-finance-cards').innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-panel p-5">
+          <div class="text-xs font-semibold text-slate-400">Toplam Kira Cirosu</div>
+          <div class="mt-1.5 text-2xl font-extrabold text-white">${formatMoney(totalRevenue)}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-5">
+          <div class="text-xs font-semibold text-slate-400">Tahsil Edilen (Kapora + Kira Günü)</div>
+          <div class="mt-1.5 text-2xl font-extrabold text-emerald-400">${formatMoney(collectedRevenue)}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-5">
+          <div class="text-xs font-semibold text-slate-400">Teslimde Kalan Bakiye</div>
+          <div class="mt-1.5 text-2xl font-extrabold text-amber-300">${formatMoney(remainingBalance)}</div>
+        </div>
+      `;
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayItems = appState.rentals.filter(
+        (r) => (r.pickupDateTime && r.pickupDateTime.startsWith(todayStr)) || (r.returnDateTime && r.returnDateTime.startsWith(todayStr))
+      );
+
+      document.getElementById('today-movements-list').innerHTML = todayItems.length
+        ? todayItems
+            .map(
+              (r) => `
+              <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-white">${r.customerName} • <span class="text-red-300">${r.vehicleLabel}</span></div>
+                  <div class="text-[11px] text-slate-400">Alış: ${formatDateTimeTR(r.pickupDateTime)} → İade: ${formatDateTimeTR(r.returnDateTime)}</div>
+                </div>
+                <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusBadgeClass(r.status)}">${r.status}</span>
+              </div>
+            `
+            )
+            .join('')
+        : `<div class="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">Bugün için planlanmış teslim/iade hareketi bulunmuyor.</div>`;
+
+      const recent = appState.rentals.slice(0, 4);
+      document.getElementById('recent-rentals-list').innerHTML = recent.length
+        ? recent
+            .map(
+              (r) => `
+              <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-white">${r.customerName}</div>
+                  <div class="text-[11px] text-slate-400">${r.vehicleLabel} • ${formatMoney(r.totalFee)}</div>
+                </div>
+                <button type="button" onclick="openProtocolModal('${r.id}')" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-200 cursor-pointer">
+                  Protokol
+                </button>
+              </div>
+            `
+            )
+            .join('')
+        : `<div class="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">Henüz kiralama kaydı yok.</div>`;
+    }
+
+    function renderRentalsTable() {
+      const q = (document.getElementById('rental-search').value || '').toLowerCase().trim();
+      const filterStatus = document.getElementById('rental-status-filter').value;
+      const tbody = document.getElementById('rentals-table-body');
+
+      const filtered = appState.rentals.filter((r) => {
+        if (filterStatus !== 'ALL' && r.status !== filterStatus) return false;
+        if (!q) return true;
+        return (
+          (r.customerName || '').toLowerCase().includes(q) ||
+          (r.customerPhone || '').toLowerCase().includes(q) ||
+          (r.customerTc || '').toLowerCase().includes(q) ||
+          (r.vehicleLabel || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-500">Kriterlere uygun kiralama bulunamadı.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          (r) => `
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-white">${r.customerName}</div>
+              <div class="text-xs text-red-300 font-semibold">${r.vehicleLabel}</div>
+              <div class="text-[11px] text-slate-400">${r.customerPhone} ${r.customerTc ? '• T.C: ' + r.customerTc : ''}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <div><span class="text-slate-400">Alış:</span> ${formatDateTimeTR(r.pickupDateTime)}</div>
+              <div><span class="text-slate-400">İade:</span> ${formatDateTimeTR(r.returnDateTime)}</div>
+              <div class="text-[11px] text-slate-400">${r.days} Gün • ${r.pickupLocation}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusBadgeClass(r.status)}">${r.status}</span>
+              <div class="mt-1 text-[11px] text-emerald-300 font-semibold">${r.paymentStatus}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs space-y-0.5">
+              <div>Toplam: <strong class="text-white">${formatMoney(r.totalFee)}</strong></div>
+              <div class="text-slate-400">Kapora: ${formatMoney(r.depositPaid)} • Kira Günü: ${formatMoney(r.pickupPaid)}</div>
+              <div class="text-amber-300 font-semibold">Kalan: ${formatMoney(r.remainingBalance)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <span class="rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 font-bold text-amber-200">
+                ${formatMoney(r.kmOverageFee)}/km
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openMessageModalForRental('${r.id}')" title="Mesaj Taslağı" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 cursor-pointer">
+                  Mesaj
+                </button>
+                <button type="button" onclick="openProtocolModal('${r.id}')" title="Sözleşme" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer">
+                  Sözleşme
+                </button>
+                <button type="button" onclick="openRentalModal('${r.id}')" class="rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 px-2.5 py-1.5 text-xs font-semibold text-blue-300 cursor-pointer">
+                  Düzenle
+                </button>
+                <button type="button" onclick="deleteRental('${r.id}')" class="rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 px-2.5 py-1.5 text-xs font-semibold text-red-300 cursor-pointer">
+                  Sil
+                </button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function renderFleetGrid() {
+      const grid = document.getElementById('fleet-grid');
+      if (!appState.vehicles.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-500">Henüz araç eklenmemiş.</div>`;
+        return;
+      }
+      grid.innerHTML = appState.vehicles
+        .map(
+          (v) => `
+          <div class="rounded-2xl border border-slate-800 bg-panel p-5 flex flex-col justify-between gap-4 shadow">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-lg bg-red-500/15 border border-red-500/30 px-2.5 py-1 text-xs font-black tracking-wider text-red-300">${v.plate}</span>
+                <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusBadgeClass(v.status)}">${v.status}</span>
+              </div>
+              <h4 class="mt-3 text-base font-bold text-white">${v.brand} ${v.model} <span class="text-xs font-normal text-slate-400">(${v.year})</span></h4>
+              <p class="text-xs text-slate-400 mt-0.5">${v.spec} • Kilometre: <strong class="text-slate-200">${Number(v.km || 0).toLocaleString('tr-TR')} km</strong></p>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-800 pt-3">
+              <div class="text-sm font-extrabold text-emerald-400">${formatMoney(v.dailyRate)} <span class="text-[11px] font-normal text-slate-400">/ gün</span></div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openVehicleModal('${v.id}')" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer">Düzenle</button>
+                <button type="button" onclick="deleteVehicle('${v.id}')" class="rounded-lg bg-red-950/60 hover:bg-red-900/60 px-2.5 py-1.5 text-xs font-semibold text-red-300 cursor-pointer">Sil</button>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderCustomersGrid() {
+      const q = (document.getElementById('customer-search').value || '').toLowerCase().trim();
+      const grid = document.getElementById('customers-grid');
+      const list = appState.customers.filter((c) => {
+        if (!q) return true;
+        return (
+          (c.name || '').toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q) ||
+          (c.tc || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-500">Kayıtlı müşteri bulunamadı.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map(
+          (c) => `
+          <div class="rounded-2xl border border-slate-800 bg-panel p-5 flex flex-col justify-between gap-3 shadow">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-base font-bold text-white">${c.name}</h4>
+                  <div class="text-xs text-slate-400">${c.phone || '-'} • T.C: <strong class="text-slate-200">${c.tc || '-'}</strong></div>
+                </div>
+                ${
+                  c.idImage
+                    ? `<span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Kimlik Kayıtlı</span>`
+                    : ''
+                }
+              </div>
+              <p class="text-xs text-slate-400 line-clamp-2">${c.notes || 'Not bulunmuyor.'}</p>
+              ${
+                c.idImage
+                  ? `<img src="${c.idImage}" alt="${c.name} Kimlik" class="mt-2 h-28 w-full object-cover rounded-xl border border-slate-800 bg-slate-950" />`
+                  : ''
+              }
+            </div>
+            <div class="flex items-center justify-end gap-1.5 border-t border-slate-800 pt-3">
+              <button type="button" onclick="openCustomerModal('${c.id}')" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer">Düzenle</button>
+              <button type="button" onclick="deleteCustomer('${c.id}')" class="rounded-lg bg-red-950/60 hover:bg-red-900/60 px-2.5 py-1.5 text-xs font-semibold text-red-300 cursor-pointer">Sil</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderCashSection() {
+      const valid = appState.rentals.filter((r) => r.status !== 'İptal Edildi');
+      const totalFee = valid.reduce((a, r) => a + (Number(r.totalFee) || 0), 0);
+      const depositSum = valid.reduce((a, r) => a + (Number(r.depositPaid) || 0), 0);
+      const pickupPaidSum = valid.reduce((a, r) => a + (Number(r.pickupPaid) || 0), 0);
+      const remainingSum = valid.reduce((a, r) => a + (Number(r.remainingBalance) || 0), 0);
+
+      document.getElementById('cash-summary-cards').innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs text-slate-400">Toplam Kira Tutarı</div>
+          <div class="mt-1 text-xl font-extrabold text-white">${formatMoney(totalFee)}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs text-slate-400">Alınan Kapora Toplamı</div>
+          <div class="mt-1 text-xl font-extrabold text-blue-300">${formatMoney(depositSum)}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs text-slate-400">Kira Günü Alınan Ücret</div>
+          <div class="mt-1 text-xl font-extrabold text-emerald-400">${formatMoney(pickupPaidSum)}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-panel p-4">
+          <div class="text-xs text-slate-400">Teslimde Kalan Bakiye</div>
+          <div class="mt-1 text-xl font-extrabold text-amber-300">${formatMoney(remainingSum)}</div>
+        </div>
+      `;
+
+      const methods = ['Nakit', 'Kredi Kartı', 'Havale/EFT'];
+      document.getElementById('cash-method-breakdown').innerHTML = methods
+        .map((m) => {
+          const sum = valid
+            .filter((r) => r.paymentMethod === m)
+            .reduce((a, r) => a + (Number(r.depositPaid) || 0) + (Number(r.pickupPaid) || 0), 0);
+          return `
+            <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-xs">
+              <span class="font-bold text-slate-200">${m}</span>
+              <span class="font-extrabold text-emerald-400">${formatMoney(sum)}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const payStatuses = ['Tamamı Ödendi', 'Kapora Alındı (Kalan Var)', 'Ödeme Alınmadı (Teslimatta)'];
+      document.getElementById('cash-status-breakdown').innerHTML = payStatuses
+        .map((ps) => {
+          const count = valid.filter((r) => r.paymentStatus === ps).length;
+          return `
+            <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-xs">
+              <span class="font-bold text-slate-200">${ps}</span>
+              <span class="rounded-full bg-slate-800 px-2.5 py-0.5 font-bold text-white">${count} kayıt</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderRentalsTable();
+      renderFleetGrid();
+      renderCustomersGrid();
+      renderCashSection();
+    }
+
+    // Canli saat
+    setInterval(() => {
+      const clock = document.getElementById('live-clock');
+      if (clock) {
+        clock.textContent = new Date().toLocaleTimeString('tr-TR');
+      }
+    }, 1000);
+
+    // Baslangic
+    window.addEventListener('DOMContentLoaded', () => {
+      checkAuthSession();
+    });
+  </script>
+</body>
+</html>
