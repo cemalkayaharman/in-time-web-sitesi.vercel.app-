@@ -9,7 +9,6 @@
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.0",
-    "@vercel/analytics": "^2.0.1"
+    "@neondatabase/serverless": "^1.0.0"
   }
 }
