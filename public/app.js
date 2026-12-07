@@ -395,11 +395,15 @@ const app = {
     const el = document.getElementById('sync-status-badge');
     if (!el) return;
     if (isServer) {
-      el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
-      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Bulut Bağlantısı Aktif';
+      el.className = 'inline-flex items-center';
+      el.title = 'Bulut bağlantısı aktif';
+      el.setAttribute('aria-label', el.title);
+      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>';
     } else {
-      el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300';
-      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Çevrimdışı (bağlanınca senkronize olur)';
+      el.className = 'inline-flex items-center';
+      el.title = 'Bulut bağlantısı aktif değil; değişiklikler cihazda saklanıyor';
+      el.setAttribute('aria-label', el.title);
+      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span>';
     }
   },
 
@@ -451,8 +455,42 @@ const app = {
   },
 
   updateBusinessNameUI() {
+    const settings = this.data.settings || {};
     const nameEls = document.querySelectorAll('.business-name-text');
-    nameEls.forEach(el => el.innerText = this.data.settings.businessName || 'OtoRezerv Pro');
+    nameEls.forEach(el => el.innerText = settings.businessName || 'OtoRezerv Pro');
+    const kicker = document.getElementById('dashboard-kicker');
+    const dashboardTitle = document.getElementById('dashboard-title');
+    if (kicker) kicker.innerText = settings.dashboardKicker || 'Rent A Car Yönetim Paneli';
+    if (dashboardTitle) dashboardTitle.innerText = settings.dashboardTitle || 'Filo ve Rezervasyon Durumu';
+    const favicon = document.querySelector('link[rel="icon"]');
+    const icon = settings.appIcon || '';
+    if (favicon) favicon.href = icon || 'icon-192.png';
+    const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+    if (appleIcon) appleIcon.href = icon || 'icon-192.png';
+    const logo = document.getElementById('app-logo-icon');
+    const logoGlyph = document.getElementById('app-logo-glyph');
+    if (logo) {
+      logo.style.backgroundImage = icon ? `url("${icon}")` : '';
+      if (logoGlyph) logoGlyph.classList.toggle('hidden', Boolean(icon));
+    }
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    const manifestConfig = JSON.stringify([icon, settings.businessName || 'OtoRezerv Pro']);
+    if (manifestLink && this._manifestConfig !== manifestConfig) {
+      if (this._customManifestUrl) URL.revokeObjectURL(this._customManifestUrl);
+      this._customManifestUrl = null;
+      this._manifestConfig = manifestConfig;
+      const manifest = {
+        name: settings.businessName || 'OtoRezerv Pro',
+        short_name: settings.businessName || 'OtoRezerv',
+        start_url: './index.html',
+        display: 'standalone',
+        background_color: '#ffffff',
+        theme_color: '#1e40af',
+        icons: [{ src: icon || 'icon-192.png', sizes: '192x192', type: icon ? 'image/jpeg' : 'image/png', purpose: 'any maskable' }]
+      };
+      this._customManifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+      manifestLink.href = this._customManifestUrl;
+    }
   },
 
   // -------------------------------------------------------------
@@ -818,9 +856,9 @@ const app = {
           <div>
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-700 to-indigo-700 text-white font-bold flex items-center justify-center text-sm shadow">
-                  ${this.getInitials(c.name)}
-                </div>
+                ${c.profileImage
+                  ? `<img src="${this.escapeHtml(c.profileImage)}" alt="${this.escapeHtml(c.name)}" class="w-11 h-11 rounded-2xl object-cover border border-slate-200 shadow">`
+                  : `<div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-700 to-indigo-700 text-white font-bold flex items-center justify-center text-sm shadow">${this.getInitials(c.name)}</div>`}
                 <div>
                   <h4 class="font-bold text-slate-900 text-base">${this.escapeHtml(c.name)}</h4>
                   <a href="tel:${cleanPhone}" class="text-xs text-blue-600 font-medium hover:underline flex items-center gap-1">
@@ -839,10 +877,12 @@ const app = {
             </div>
 
             <div class="grid grid-cols-2 gap-2 mt-3 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-              <div><span class="text-slate-400">T.C. Kimlik:</span> <strong class="text-slate-800">${c.tcNo || 'Belirtilmedi'}</strong></div>
-              <div><span class="text-slate-400">Ehliyet:</span> <strong class="text-slate-800">${c.licenseNo || 'Belirtilmedi'}</strong></div>
+              <div><span class="text-slate-400">T.C. Kimlik:</span> <strong class="text-slate-800">${this.escapeHtml(c.tcNo || 'Belirtilmedi')}</strong></div>
+              <div><span class="text-slate-400">Ehliyet:</span> <strong class="text-slate-800">${this.escapeHtml(c.licenseNo || 'Belirtilmedi')}</strong></div>
             </div>
 
+            ${c.occupation ? `<div class="text-xs text-slate-600 mt-2"><strong>Meslek:</strong> ${this.escapeHtml(c.occupation)}</div>` : ''}
+            ${c.address ? `<div class="text-xs text-slate-600 mt-1"><strong>Adres:</strong> ${this.escapeHtml(c.address)}</div>` : ''}
             ${c.notes ? `<div class="text-xs text-slate-600 bg-amber-50/70 border border-amber-100 rounded-xl p-2.5 mt-2"><i class="fa-regular fa-message text-amber-600 mr-1"></i>${this.escapeHtml(c.notes)}</div>` : ''}
 
             <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100 text-center">
@@ -1290,7 +1330,6 @@ const app = {
         phone,
         tcNo,
         licenseNo: '',
-        email: '',
         notes: notes ? `İlk Kiralama Notu: ${notes}` : '',
         rating: 'Güvenilir',
         createdAt: new Date().toISOString()
@@ -1498,6 +1537,8 @@ const app = {
     this.editingCustomerId = null;
     document.getElementById('cust-modal-title').innerText = 'Yeni Müşteri Ekle';
     document.getElementById('customer-form').reset();
+    this.pendingCustomerAvatar = null;
+    document.getElementById('edit-cust-avatar-preview')?.classList.add('hidden');
     document.getElementById('customer-modal').classList.remove('hidden');
   },
 
@@ -1511,8 +1552,17 @@ const app = {
     document.getElementById('edit-cust-phone').value = c.phone || '';
     document.getElementById('edit-cust-tc').value = c.tcNo || '';
     document.getElementById('edit-cust-license').value = c.licenseNo || '';
-    document.getElementById('edit-cust-email').value = c.email || '';
+    document.getElementById('edit-cust-occupation').value = c.occupation || '';
+    document.getElementById('edit-cust-address').value = c.address || '';
     document.getElementById('edit-cust-notes').value = c.notes || '';
+    this.pendingCustomerAvatar = c.profileImage || null;
+    const avatarPreview = document.getElementById('edit-cust-avatar-preview');
+    if (avatarPreview && c.profileImage) {
+      avatarPreview.style.backgroundImage = `url("${c.profileImage}")`;
+      avatarPreview.classList.remove('hidden');
+    } else {
+      avatarPreview?.classList.add('hidden');
+    }
     document.getElementById('customer-modal').classList.remove('hidden');
   },
 
@@ -1526,7 +1576,8 @@ const app = {
     const phone = document.getElementById('edit-cust-phone').value.trim();
     const tcNo = document.getElementById('edit-cust-tc').value.trim();
     const licenseNo = document.getElementById('edit-cust-license').value.trim();
-    const email = document.getElementById('edit-cust-email').value.trim();
+    const occupation = document.getElementById('edit-cust-occupation').value.trim();
+    const address = document.getElementById('edit-cust-address').value.trim();
     const notes = document.getElementById('edit-cust-notes').value.trim();
 
     if (!name || !phone) {
@@ -1539,13 +1590,13 @@ const app = {
       if (idx !== -1) {
         this.data.customers[idx] = {
           ...this.data.customers[idx],
-          name, phone, tcNo, licenseNo, email, notes
+          name, phone, tcNo, licenseNo, occupation, address, notes
         };
       }
     } else {
       const newCust = {
         id: 'c-' + Date.now(),
-        name, phone, tcNo, licenseNo, email, notes,
+        name, phone, tcNo, licenseNo, occupation, address, notes,
         rating: 'Güvenilir',
         createdAt: new Date().toISOString()
       };
@@ -1584,9 +1635,7 @@ const app = {
     const bizName = s.businessName || 'Rent A Car';
     const cleanPhone = (r.customerPhone || '').replace(/\D/g, '');
 
-    let waPhone = cleanPhone;
-    if (waPhone.startsWith('0')) waPhone = '90' + waPhone.substring(1);
-    else if (!waPhone.startsWith('90') && waPhone.length === 10) waPhone = '90' + waPhone;
+    const waPhone = cleanPhone;
 
     const msg = `Sayın *${r.customerName}*,\n\n*${bizName}* araç kiralama rezervasyonunuz onaylanmıştır.\n\n🚗 *Araç:* ${r.vehicleName}\n🔢 *Plaka:* ${r.vehiclePlate}\n📅 *Alış:* ${this.formatDate(r.pickupDate)} Saat: ${r.pickupTime}\n📍 *Alış Yeri:* ${r.pickupLocation}\n📅 *İade:* ${this.formatDate(r.dropoffDate)} Saat: ${r.dropoffTime}\n📍 *İade Yeri:* ${r.dropoffLocation}\n⏱️ *Kira Süresi:* ${r.totalDays} Gün\n💰 *Toplam Kira:* ${Number(r.totalAmount).toLocaleString('tr-TR')} ${currency}\n💳 *Alınan Kapora:* ${Number(r.paidAmount).toLocaleString('tr-TR')} ${currency}\n💵 *Teslimde Kalan:* ${Number(r.remainingAmount).toLocaleString('tr-TR')} ${currency}\n🔒 *Teminat/Depozito:* ${Number(r.depositAmount).toLocaleString('tr-TR')} ${currency}\n\nİyi ve güvenli yolculuklar dileriz!`;
 
@@ -1601,9 +1650,7 @@ const app = {
     const currency = s.currency || '₺';
     const cleanPhone = (r.customerPhone || '').replace(/\D/g, '');
 
-    let waPhone = cleanPhone;
-    if (waPhone.startsWith('0')) waPhone = '90' + waPhone.substring(1);
-    else if (!waPhone.startsWith('90') && waPhone.length === 10) waPhone = '90' + waPhone;
+    const waPhone = cleanPhone;
 
     const msg = `Sayın *${r.customerName}*,\n\n${r.vehiclePlate} plakalı araca ait *${Number(r.remainingAmount).toLocaleString('tr-TR')} ${currency}* tutarındaki kalan bakiye ödemenizi hatırlatır, iyi günler dileriz.`;
     window.open(`https://wa.me/${waPhone}?text=${encodeURI(msg)}`, '_blank');
@@ -1836,6 +1883,8 @@ const app = {
     });
   }
 };
+
+window.app = app;
 
 document.addEventListener('DOMContentLoaded', () => {
   app.init();
