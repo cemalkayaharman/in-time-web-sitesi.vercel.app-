@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { readFileSync, existsSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -26,7 +26,7 @@ const types = {
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
 };
-const publicFiles = new Set(['index.html', 'app.js', 'styles.css', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png']);
+const publicFiles = new Set(['index.html', 'app.js', 'enhancements.js', 'styles.css', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png']);
 
 createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname.replace(/\/$/, '') || '/';
@@ -35,7 +35,7 @@ createServer(async (req, res) => {
       const mod = await routes[pathname]();
       return await mod.default(req, res);
     }
-    let file = normalize(pathname).replace(/^\/+/, '');
+    let file = pathname.replace(/^\/+/, '');
     if (!publicFiles.has(file)) file = 'index.html';
     const full = join(root, 'public', file);
     await stat(full);
