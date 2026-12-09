@@ -192,10 +192,7 @@ const app = {
       try {
         const res = await this.apiFetch('/api/login', {
           method: 'POST',
-          body: JSON.stringify({
-            username: document.getElementById('login-username').value.trim(),
-            password: input.value
-          })
+          body: JSON.stringify({ password: input.value })
         });
         if (res.ok) {
           input.value = '';

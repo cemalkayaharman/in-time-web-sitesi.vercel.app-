@@ -65,6 +65,15 @@
     return changed;
   }
 
+  function addLoginUsername() {
+    const form = $('login-form');
+    if (!form || $('login-username')) return;
+    const password = $('login-password');
+    const wrap = document.createElement('div');
+    wrap.innerHTML = '<label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Kullanıcı Adı</label><input id="login-username" name="username" type="text" required autocomplete="username" placeholder="Kullanıcı adınız" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">';
+    password?.parentElement?.parentElement?.before(wrap);
+  }
+
   function removePhoneConnect() {
     document.querySelectorAll('button[onclick*="openPhoneConnectModal"], #phone-connect-modal').forEach((el) => el.remove());
   }
@@ -653,17 +662,22 @@
   }
 
   function init() {
-    removePhoneConnect(); ensureDetailModal();
+    addLoginUsername(); removePhoneConnect(); ensureDetailModal();
     const app=window.app;
     if(!app){setTimeout(init,20);return;}
     window.__app=app;
+    const apiFetch=app.apiFetch.bind(app);
+    app.apiFetch=function(url,options={}){
+      if(url==='/api/login'&&options.body){try{const body=JSON.parse(options.body);body.username=$('login-username')?.value?.trim()||'';options={...options,body:JSON.stringify(body)};}catch{}}
+      return apiFetch(url,options);
+    };
     installSettingsPanels();
     installFinanceAndStatusControls();
     attachOcrTools();
     addRentalFields();
     document.addEventListener('click',removePhoneConnect);
     document.addEventListener('change', (event)=>{if(event.target?.matches('#form-res-payment-status'))event.target.dataset.manual='true';});
-    const observer=new MutationObserver(()=>{removePhoneConnect();attachOcrTools();addRentalFields();addCustomerAndVehicleDetails();});
+    const observer=new MutationObserver(()=>{removePhoneConnect();addLoginUsername();attachOcrTools();addRentalFields();addCustomerAndVehicleDetails();});
     observer.observe(document.body,{childList:true,subtree:true});
     setInterval(()=>{if($('reservation-modal')&&!$('reservation-modal').classList.contains('hidden')){addRentalFields();} if(app.currentTab==='settings')fillAdvancedSettings();},800);
   }
