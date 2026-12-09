@@ -151,7 +151,7 @@ const app = {
   async init() {
     this.bindEvents();
     this.bindLoginForm();
-    await this.loadData();
+    if (!await this.loadData()) return;
     this.loadTunnelInfo();
     this.render();
     this.initServiceWorker();
@@ -196,7 +196,6 @@ const app = {
         });
         if (res.ok) {
           input.value = '';
-          document.getElementById('login-overlay').classList.add('hidden');
           if (this._loginResolve) this._loginResolve();
           return;
         }
@@ -300,7 +299,7 @@ const app = {
 
   initServiceWorker() {
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(err => {
+      navigator.serviceWorker.register('/sw.js').catch(err => {
         console.log('SW atlandı:', err);
       });
     }
@@ -313,43 +312,37 @@ const app = {
         await this.waitForLogin();
         res = await this.apiFetch('/api/data');
       }
-      if (res.ok) {
-        const body = await res.json();
-        const local = localStorage.getItem('otorezerv_data');
-        if (body.empty) {
-          this.data = local ? JSON.parse(local) : JSON.parse(JSON.stringify(DEFAULT_DATA));
-          this.isServerConnected = true;
-          await this.saveData();
-        } else if (localStorage.getItem('otorezerv_pending') === '1' && local) {
-          this.data = JSON.parse(local);
-          this.isServerConnected = true;
-          await this.saveData();
-        } else {
-          this.data = body.data;
-          this.serverUpdatedAt = body.updatedAt;
-          this.isServerConnected = true;
-          this.saveToLocalStorage();
-        }
-        this.showSyncStatus(true);
-        return;
+      if (!res.ok) {
+        throw new Error(res.status === 401 ? 'Giriş doğrulanamadı. Kullanıcı adı ve şifrenizi kontrol edin.' : 'Yönetim verileri alınamadı.');
       }
-    } catch (e) {
-      console.log('Buluta ulaşılamadı, cihazdaki son kopya açılıyor.');
-    }
-
-    const local = localStorage.getItem('otorezerv_data');
-    if (local) {
-      try {
+      const body = await res.json();
+      const local = localStorage.getItem('otorezerv_data');
+      if (body.empty) {
+        this.data = local ? JSON.parse(local) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+        this.isServerConnected = true;
+        await this.saveData();
+      } else if (localStorage.getItem('otorezerv_pending') === '1' && local) {
         this.data = JSON.parse(local);
-      } catch (err) {
-        this.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        this.isServerConnected = true;
+        await this.saveData();
+      } else {
+        this.data = body.data;
+        this.serverUpdatedAt = body.updatedAt;
+        this.isServerConnected = true;
+        this.saveToLocalStorage();
       }
-    } else {
-      this.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      this.saveToLocalStorage();
+      this.showSyncStatus(true);
+      document.getElementById('login-overlay')?.classList.add('hidden');
+      return true;
+    } catch (e) {
+      console.error('Yönetim paneli güvenli biçimde açılamadı:', e);
+      const overlay = document.getElementById('login-overlay');
+      const error = document.getElementById('login-error');
+      error.textContent = e.message || 'Sunucuya bağlanılamadı. Panel güvenli biçimde açılamadı; lütfen daha sonra tekrar deneyin.';
+      error.classList.remove('hidden');
+      overlay?.classList.remove('hidden');
+      return false;
     }
-    this.isServerConnected = false;
-    this.showSyncStatus(false);
   },
 
   async saveData() {
@@ -435,7 +428,7 @@ const app = {
       btn.classList.toggle('active-tab', btn.getAttribute('data-tab-target') === tabName);
     });
 
-    ['dashboard', 'reservations', 'vehicles', 'customers', 'finance', 'settings'].forEach(name => {
+    ['dashboard', 'reservations', 'vehicles', 'customers', 'finance', 'settings', 'site'].forEach(name => {
       const section = document.getElementById(`tab-content-${name}`);
       if (section) section.classList.toggle('hidden', name !== tabName);
     });
@@ -452,6 +445,7 @@ const app = {
     else if (this.currentTab === 'customers') this.renderCustomersList();
     else if (this.currentTab === 'finance') this.renderFinance();
     else if (this.currentTab === 'settings') this.renderSettings();
+    else if (this.currentTab === 'site') this.renderSiteAdmin?.();
   },
 
   updateBusinessNameUI() {
@@ -464,9 +458,9 @@ const app = {
     if (dashboardTitle) dashboardTitle.innerText = settings.dashboardTitle || 'Filo ve Rezervasyon Durumu';
     const favicon = document.querySelector('link[rel="icon"]');
     const icon = settings.appIcon || '';
-    if (favicon) favicon.href = icon || 'icon-192.png';
+    if (favicon) favicon.href = icon || '/icon-192.png';
     const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-    if (appleIcon) appleIcon.href = icon || 'icon-192.png';
+    if (appleIcon) appleIcon.href = icon || '/icon-192.png';
     const logo = document.getElementById('app-logo-icon');
     const logoGlyph = document.getElementById('app-logo-glyph');
     if (logo) {
@@ -482,11 +476,11 @@ const app = {
       const manifest = {
         name: settings.businessName || 'OtoRezerv Pro',
         short_name: settings.businessName || 'OtoRezerv',
-        start_url: './index.html',
+        start_url: '/admin',
         display: 'standalone',
         background_color: '#ffffff',
         theme_color: '#1e40af',
-        icons: [{ src: icon || 'icon-192.png', sizes: '192x192', type: icon ? 'image/jpeg' : 'image/png', purpose: 'any maskable' }]
+        icons: [{ src: icon || '/icon-192.png', sizes: '192x192', type: icon ? 'image/jpeg' : 'image/png', purpose: 'any maskable' }]
       };
       this._customManifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
       manifestLink.href = this._customManifestUrl;

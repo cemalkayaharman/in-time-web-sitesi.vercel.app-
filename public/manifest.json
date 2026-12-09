@@ -1,7 +1,7 @@
 {
-  "name": "OtoRezerv Pro - Rent A Car & Filo Yönetimi",
-  "short_name": "OtoRezerv",
-  "start_url": "./index.html",
+  "name": "In Time Rent A Car Yönetim Paneli",
+  "short_name": "In Time Rent A Car",
+  "start_url": "/admin",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1e40af",

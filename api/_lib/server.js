@@ -18,7 +18,9 @@ export async function ensureSchema() {
 }
 
 function getUsername() {
-  return process.env.APP_USERNAME || 'admin';
+  const username = process.env.APP_USERNAME;
+  if (!username) throw new Error('APP_USERNAME tanımlı değil');
+  return username;
 }
 function getPassword() {
   const password = process.env.APP_PASSWORD;
@@ -39,10 +41,10 @@ export function checkCredentials(username, password) {
 export function createSessionCookie() {
   const expires = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
   const token = `${expires}.${sign(String(expires))}`;
-  return `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=${SESSION_DAYS * 86400}`;
+  return `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}`;
 }
 export function clearSessionCookie() {
-  return `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=0`;
+  return `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 }
 export function isAuthenticated(req) {
   const header = req.headers.cookie || '';

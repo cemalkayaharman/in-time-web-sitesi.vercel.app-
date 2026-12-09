@@ -6,6 +6,12 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/ekonomik-filomuz", "destination": "/ekonomik-filomuz.html" },
+    { "source": "/kasko-ve-guvence", "destination": "/kasko-ve-guvence.html" },
+    { "source": "/isletmemiz", "destination": "/isletmemiz.html" },
+    { "source": "/konum", "destination": "/konum.html" },
+    { "source": "/iletisim", "destination": "/iletisim.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [

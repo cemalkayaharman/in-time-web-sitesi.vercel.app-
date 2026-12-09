@@ -3,6 +3,14 @@
 
 Bu program; **Rent A Car (Araç Kiralama)** firmanız için özel olarak hazırlanmıştır. Müşteri bilgilerinizi (Ad, Telefon, T.C. Kimlik, Ehliyet) otomatik kaydeden, araç filonuzu, kiralamaları ve kapora/depozito/kalan ücret bilgilerini takip eden, **hem bilgisayarda hem de telefonda** çalışan modern bir yönetim sistemidir.
 
+## 🌐 0. Herkese Açık Web Sitesi ve Yönetici Paneli
+
+* Ana sayfadan ayrı olarak **Ekonomik Filomuz**, **Kasko ve Güvence**, **İşletmemiz**, **Konum** ve **İletişim** sayfaları bulunur.
+* Yönetici paneli `/admin` adresindedir. Giriş ve içerik kaydı sunucuda doğrulanır; yönetici adı ve şifresi kaynak koda yazılmaz.
+* Vercel projesinde `APP_USERNAME` ve `APP_PASSWORD` değişkenlerini yalnızca **Project Settings → Environment Variables** bölümünde tanımlayın. Veritabanı bağlantısı için `DATABASE_URL` da gerekir. Bu değerleri Git'e veya herkese açık dosyalara eklemeyin.
+* Paneldeki **Web Sitesi** bölümü; marka ve iletişim bilgilerini, sayfa metinlerini, Google başlık/açıklamalarını ve teslimat noktalarını düzenler. Araç ekleme ve düzenleme mevcut **Araç Filosu** bölümünden yapılır.
+* Arama motoru başlıkları, yerel işletme yapılandırılmış verisi, `robots.txt` ve `sitemap.xml` hazırdır. Google sıralaması ve arama sonucunda hangi görselin gösterileceği Google tarafından belirlenir; site içi düzenlemeler belirli bir sıra veya gösterim garantisi vermez.
+
 ---
 
 ## ❓ 1. Bilgisayarı ve Siyah Pencereyi Açık Tutmadan Nasıl Kullanılır?
