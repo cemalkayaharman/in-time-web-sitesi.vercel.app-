@@ -48,7 +48,7 @@
         <a aria-current="page" href="/">Ana Sayfa</a>
         <a href="/ekonomik-filomuz">Ekonomik Filomuz</a>
         <a href="/kasko-ve-guvence">Kasko ve Güvence</a>
-        <a href="/isletmemiz">İşletmemiz</a>
+        <a href="/isletmemiz">Hakkımızda</a>
         <a href="/konum">Konum</a>
         <a href="/iletisim">İletişim</a>
       </nav>
@@ -85,37 +85,43 @@
           </div>
           <div class="request-heading">
             <h2>Müsaitlik talebi</h2>
-            <span>01 / 03</span>
+            <span>TALEP FORMU</span>
           </div>
           <p class="request-note">Tarih ve teslimat noktanızı seçin; araç uygunluğunu birlikte teyit edelim.</p>
           <form id="quick-request-form" class="request-form">
-            <label class="field field-wide">
-              <span>Teslimat yeri</span>
-              <select id="delivery-location" name="location" required>
-                <option value="">Teslimat yeri seçin</option>
-                <option>Nevşehir Kapadokya Havalimanı</option>
-                <option>Gülşehir Otogar / Merkez Ofis</option>
-                <option>Nevşehir Merkez</option>
-                <option>Ürgüp</option>
-                <option>Göreme</option>
-                <option>Avanos</option>
-                <option>Uçhisar</option>
-                <option>Kayseri Havalimanı</option>
-              </select>
-            </label>
             <div class="field-row">
               <label class="field">
                 <span>Alış tarihi</span>
                 <input id="pickup-date" type="date" name="pickupDate" required>
               </label>
               <label class="field">
+                <span>Alış saati</span>
+                <input type="time" name="pickupTime" required>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Alış noktası</span>
+                <select name="pickupLocation" data-location-select="pickup" required><option value="">Alış noktası seçin</option></select>
+              </label>
+              <label class="field">
+                <span>İade noktası</span>
+                <select name="returnLocation" data-location-select="return" required><option value="">İade noktası seçin</option></select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
                 <span>İade tarihi</span>
                 <input id="return-date" type="date" name="returnDate" required>
               </label>
+              <label class="field">
+                <span>İade saati</span>
+                <input type="time" name="returnTime" required>
+              </label>
             </div>
             <label class="field field-wide">
-              <span>Araç tercihi <small>(isteğe bağlı)</small></span>
-              <input id="vehicle-preference" type="text" name="vehicle" placeholder="Örn. ekonomik sınıf">
+              <span>Araç tercihi</span>
+              <select id="vehicle-preference" name="vehicle" data-vehicle-select required><option value="">Araç seçin</option></select>
             </label>
             <button class="button button-red request-submit" type="submit">Müsaitlik sor <span aria-hidden="true">→</span></button>
             <p class="form-disclaimer">Talebiniz ön rezervasyon oluşturmaz. Uygunluk, işletme tarafından ayrıca teyit edilir.</p>
@@ -142,8 +148,8 @@
       <a class="link-rail-item" href="/kasko-ve-guvence">
         <span class="rail-index">B</span><span><strong>Kasko ve güvence</strong><small>Kapsamı ve koşulları sorun</small></span><span class="rail-arrow" aria-hidden="true">↗</span>
       </a>
-      <a class="link-rail-item" href="/konum">
-        <span class="rail-index">C</span><span><strong>İşletmemiz ve konum</strong><small>Adresimizi ve teslimat yerlerini görün</small></span><span class="rail-arrow" aria-hidden="true">↗</span>
+      <a class="link-rail-item" href="/isletmemiz">
+        <span class="rail-index">C</span><span><strong>Hakkımızda</strong><small>İşletmemizi ve hizmet anlayışımızı tanıyın</small></span><span class="rail-arrow" aria-hidden="true">↗</span>
       </a>
     </section>
 
@@ -167,7 +173,7 @@
       </a>
       <p class="footer-address">Gülşehir / Nevşehir · <a href="/iletisim">İletişim</a></p>
       <nav class="footer-nav" aria-label="Alt menü">
-        <a href="/ekonomik-filomuz">Ekonomik Filomuz</a><a href="/kasko-ve-guvence">Kasko ve Güvence</a><a href="/isletmemiz">İşletmemiz</a><a href="/konum">Konum</a><a href="/iletisim">İletişim</a>
+        <a href="/ekonomik-filomuz">Ekonomik Filomuz</a><a href="/kasko-ve-guvence">Kasko ve Güvence</a><a href="/isletmemiz">Hakkımızda</a><a href="/konum">Konum</a><a href="/iletisim">İletişim</a>
       </nav>
     </div>
     <div class="shell footer-bottom"><span>© <span data-current-year>2026</span> In Time Rent A Car</span><a href="/admin">Yönetici girişi</a></div>

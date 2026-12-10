@@ -24,6 +24,22 @@ export const DEFAULT_SITE_CONTENT = {
     'Uçhisar',
     'Kayseri Havalimanı'
   ],
+  theme: {
+    primaryColor: '#111a28',
+    accentColor: '#d02b3b',
+    surfaceColor: '#f4f6f8'
+  },
+  visuals: {
+    backgroundImage: '',
+    pages: {
+      home: { image: '', secondaryImage: '', position: 'center' },
+      fleet: { image: '', secondaryImage: '', position: 'center' },
+      coverage: { image: '', secondaryImage: '', position: 'center' },
+      business: { image: '', secondaryImage: '', position: 'center' },
+      location: { image: '', secondaryImage: '', position: 'center' },
+      contact: { image: '', secondaryImage: '', position: 'center' }
+    }
+  },
   pages: {
     home: {
       title: 'Kapadokya ve Gülşehir’de Araç Kiralama',
@@ -53,16 +69,16 @@ export const DEFAULT_SITE_CONTENT = {
       keywords: 'araç kiralama kasko, araç kiralama güvencesi, Kapadokya rent a car güvence'
     },
     business: {
-      title: 'İşletmemiz',
+      title: 'Hakkımızda',
       intro: 'In Time Rent A Car, Kayaharman Otomotiv & Emlak güvencesi ile Gülşehir / Nevşehir’de hizmet verir.',
       sectionTitle: 'Gülşehir’den yola',
-      body: 'Araç seçenekleri, teslimat noktaları ve kiralama koşulları hakkında bilgi almak için bizi arayabilir veya WhatsApp üzerinden yazabilirsiniz. Her rezervasyon araç ve tarih müsaitliği teyit edildikten sonra kesinleşir.',
+      body: 'Kayaharman Otomotiv & Emlak güvencesiyle In Time Rent A Car, Gülşehir / Nevşehir merkezli araç kiralama hizmeti sunar. Kapadokya’yı ve çevre ilçeleri keşfetmek isteyen ziyaretçiler ile bölge sakinleri için araç ve teslimat seçenekleri konusunda yardımcı oluruz.\n\nNevşehir Kapadokya Havalimanı, Gülşehir merkez ofis, Nevşehir merkez, Ürgüp, Göreme, Avanos, Uçhisar ve Kayseri Havalimanı için teslimat talebi iletebilirsiniz. Teslimatın uygunluğu, seçilen araç ve tarihe göre rezervasyon öncesinde teyit edilir.\n\nTalebinizi oluştururken aracı, alış ve iade tarih-saatlerini ve iki teslimat noktasını paylaşın. Araç müsaitliği, fiyat ve güvence koşulları netleştirildikten sonra rezervasyon sözleşme kapsamında kesinleşir.',
       seoTitle: 'In Time Rent A Car Hakkında | Gülşehir Nevşehir',
       seoDescription: 'In Time Rent A Car ve Kayaharman Otomotiv & Emlak hakkında bilgi alın. Gülşehir, Nevşehir ve Kapadokya çevresinde araç kiralama.',
       keywords: 'In Time Rent A Car, Kayaharman Otomotiv, Gülşehir araç kiralama işletmesi'
     },
     location: {
-      title: 'İşletmemiz ve Konumumuz',
+      title: 'Konum ve Teslimat Noktaları',
       intro: 'Merkez ofisimiz Gülşehir, Nevşehir’dedir. Harita üzerinden yol tarifi alın veya size uygun teslimat noktasını sorun.',
       sectionTitle: 'Size uygun noktayı seçin',
       body: 'Nevşehir Kapadokya Havalimanı, Gülşehir otogar / merkez ofis, Nevşehir merkez, Ürgüp, Göreme, Avanos, Uçhisar ve Kayseri Havalimanı için teslimat talebinizi iletebilirsiniz. Teslimat uygunluğu rezervasyon sırasında teyit edilir.',
@@ -88,14 +104,75 @@ const BRAND_KEYS = [
   'facebookLabel', 'facebookUrl', 'instagramHandle', 'instagramUrl'
 ];
 const PAGE_FIELD_KEYS = ['title', 'intro', 'sectionTitle', 'body', 'seoTitle', 'seoDescription', 'keywords'];
+const IMAGE_MAX_LENGTH = 260_000;
+
+export function normalizeSiteContent(value = {}) {
+  const content = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const defaultPages = structuredClone(DEFAULT_SITE_CONTENT.pages);
+  const defaultVisualPages = structuredClone(DEFAULT_SITE_CONTENT.visuals.pages);
+  const pages = Object.fromEntries(PAGE_KEYS.map(key => [
+    key,
+    { ...defaultPages[key], ...(content.pages?.[key] || {}) }
+  ]));
+  if (pages.business.title === 'İşletmemiz') pages.business.title = 'Hakkımızda';
+  if (pages.business.body === 'Araç seçenekleri, teslimat noktaları ve kiralama koşulları hakkında bilgi almak için bizi arayabilir veya WhatsApp üzerinden yazabilirsiniz. Her rezervasyon araç ve tarih müsaitliği teyit edildikten sonra kesinleşir.') {
+    pages.business.body = defaultPages.business.body;
+  }
+  if (pages.location.title === 'İşletmemiz ve Konumumuz') pages.location.title = 'Konum ve Teslimat Noktaları';
+  return {
+    ...structuredClone(DEFAULT_SITE_CONTENT),
+    ...content,
+    brand: { ...DEFAULT_SITE_CONTENT.brand, ...(content.brand || {}) },
+    theme: { ...DEFAULT_SITE_CONTENT.theme, ...(content.theme || {}) },
+    visuals: {
+      ...DEFAULT_SITE_CONTENT.visuals,
+      ...(content.visuals || {}),
+      pages: { ...defaultVisualPages, ...(content.visuals?.pages || {}) }
+    },
+    deliveryLocations: Array.isArray(content.deliveryLocations)
+      ? content.deliveryLocations
+      : [...DEFAULT_SITE_CONTENT.deliveryLocations],
+    pages
+  };
+}
+
+function isValidImage(value) {
+  if (typeof value !== 'string' || value.length > IMAGE_MAX_LENGTH) return false;
+  if (!value) return true;
+  if (/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(value)) return true;
+  if (value.startsWith('/') && !value.startsWith('//')) return true;
+  try {
+    return ['https:', 'http:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
 
 export function isValidSiteContent(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   if (!value.brand || typeof value.brand !== 'object' || Array.isArray(value.brand)) return false;
-  if (BRAND_KEYS.some(key => typeof value.brand[key] !== 'string' || value.brand[key].length > 500)) return false;
+  if (BRAND_KEYS.some(key => typeof value.brand[key] !== 'string' || value.brand[key].length > (key === 'logo' ? IMAGE_MAX_LENGTH : 500))) return false;
+  if (!isValidImage(value.brand.logo)) return false;
   if (!Array.isArray(value.deliveryLocations) || value.deliveryLocations.length > 50 ||
       value.deliveryLocations.some(location => typeof location !== 'string' || location.length > 200)) return false;
   if (!value.pages || typeof value.pages !== 'object' || Array.isArray(value.pages)) return false;
+  if (value.theme !== undefined) {
+    if (!value.theme || typeof value.theme !== 'object' || Array.isArray(value.theme)) return false;
+    if (['primaryColor', 'accentColor', 'surfaceColor'].some(key =>
+      typeof value.theme[key] !== 'string' || !/^#[0-9a-f]{6}$/i.test(value.theme[key]))) return false;
+  }
+  if (value.visuals !== undefined) {
+    if (!value.visuals || typeof value.visuals !== 'object' || Array.isArray(value.visuals) ||
+        !isValidImage(value.visuals.backgroundImage)) return false;
+    if (value.visuals.pages !== undefined &&
+        (!value.visuals.pages || typeof value.visuals.pages !== 'object' || Array.isArray(value.visuals.pages))) return false;
+    if (PAGE_KEYS.some(key => {
+      const visual = value.visuals.pages?.[key];
+      return visual !== undefined && (!visual || typeof visual !== 'object' || Array.isArray(visual) ||
+        !isValidImage(visual.image) || !isValidImage(visual.secondaryImage) ||
+        !['center', 'top', 'bottom', 'left', 'right'].includes(visual.position));
+    })) return false;
+  }
   return PAGE_KEYS.every(pageKey => {
     const page = value.pages[pageKey];
     return page && typeof page === 'object' && !Array.isArray(page) &&
@@ -121,12 +198,12 @@ export async function ensureSiteContentSchema() {
 export async function readSiteContent() {
   await ensureSiteContentSchema();
   const rows = await sql()`SELECT data, updated_at FROM site_content WHERE id = 1`;
-  if (rows.length) return { data: rows[0].data, updatedAt: rows[0].updated_at };
+  if (rows.length) return { data: normalizeSiteContent(rows[0].data), updatedAt: rows[0].updated_at };
   await sql()`
     INSERT INTO site_content (id, data)
     VALUES (1, ${JSON.stringify(DEFAULT_SITE_CONTENT)}::jsonb)
     ON CONFLICT (id) DO NOTHING
   `;
   const seededRows = await sql()`SELECT data, updated_at FROM site_content WHERE id = 1`;
-  return { data: seededRows[0].data, updatedAt: seededRows[0].updated_at };
+  return { data: normalizeSiteContent(seededRows[0].data), updatedAt: seededRows[0].updated_at };
 }

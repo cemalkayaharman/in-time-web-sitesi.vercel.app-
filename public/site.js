@@ -17,10 +17,19 @@
     'Uçhisar',
     'Kayseri Havalimanı'
   ];
+  const PAGE_LABELS = {
+    home: 'Ana Sayfa',
+    fleet: 'Ekonomik Filomuz',
+    coverage: 'Kasko ve Güvence',
+    business: 'Hakkımızda',
+    location: 'Konum',
+    contact: 'İletişim'
+  };
   const pageKey = document.body.dataset.page || 'home';
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   let whatsappDigits = toPhoneDigits('0506 093 33 09');
+  let fleetVehicles = [];
 
   function toPhoneDigits(value) {
     const digits = String(value || '').replace(/\D/g, '');
@@ -41,18 +50,14 @@
   function safeImageUrl(value) {
     const path = String(value || '');
     if (path.startsWith('/') && !path.startsWith('//')) return path;
+    if (/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(path)) return path;
     return safeExternalUrl(path);
   }
 
   function setWordLines(content) {
     $$('[data-brand-line]').forEach(line => {
       const text = line.dataset.brandLine === 'name' ? content.brand.name : content.brand.signature;
-      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
-      line.replaceChildren(...words.map(word => {
-        const span = document.createElement('span');
-        span.textContent = word;
-        return span;
-      }));
+      line.textContent = String(text || '').trim();
     });
   }
 
@@ -111,6 +116,66 @@
     });
     setAddress(content);
     setPhone(content);
+  }
+
+  function applyTheme(content) {
+    const theme = content.theme || {};
+    const root = document.documentElement;
+    root.style.setProperty('--night', theme.primaryColor || '#111a28');
+    root.style.setProperty('--red', theme.accentColor || '#d02b3b');
+    root.style.setProperty('--red-dark', `color-mix(in srgb, ${theme.accentColor || '#d02b3b'} 82%, #000)`);
+    root.style.setProperty('--paper', theme.surfaceColor || '#f4f6f8');
+    root.style.setProperty('--site-surface', theme.surfaceColor || '#f4f6f8');
+    root.style.setProperty('--site-background-image', 'none');
+    const backgroundImage = safeImageUrl(content.visuals?.backgroundImage);
+    if (backgroundImage) {
+      root.style.setProperty('--site-background-image', `url("${backgroundImage.replace(/["\\\n\r]/g, '')}")`);
+    }
+    const themeColor = $('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = theme.primaryColor || '#111a28';
+  }
+
+  function applyPageVisual(content) {
+    const visual = content.visuals?.pages?.[pageKey];
+    const image = safeImageUrl(visual?.image);
+    const position = ['center', 'top', 'bottom', 'left', 'right'].includes(visual?.position) ? visual.position : 'center';
+    if (image && pageKey === 'home') {
+      const hero = $('.home-hero');
+      if (hero) hero.style.setProperty('--home-hero-image', `url("${image.replace(/["\\\n\r]/g, '')}")`);
+    } else if (image) {
+      const target = $('.business-hero, .page-heading');
+      if (target?.parentNode) {
+        const figure = document.createElement('figure');
+        figure.className = 'managed-page-visual shell';
+        const img = document.createElement('img');
+        img.src = image;
+        img.alt = `${PAGE_LABELS[pageKey] || 'Sayfa'} üst görseli`;
+        img.style.objectPosition = position;
+        figure.append(img);
+        target.parentNode.insertBefore(figure, target);
+      }
+    }
+    const secondaryImage = safeImageUrl(visual?.secondaryImage);
+    if (!secondaryImage) return;
+    const figure = document.createElement('figure');
+    figure.className = 'managed-page-visual managed-page-visual-secondary shell';
+    const img = document.createElement('img');
+    img.src = secondaryImage;
+    img.alt = `${PAGE_LABELS[pageKey] || 'Sayfa'} içerik görseli`;
+    img.style.objectPosition = position;
+    figure.append(img);
+    const target = pageKey === 'home'
+      ? $('.link-rail')
+      : pageKey === 'fleet'
+        ? $('.fleet-section')
+        : pageKey === 'coverage'
+          ? $('.coverage-detail')
+          : pageKey === 'business'
+            ? $('.business-copy')
+            : pageKey === 'location'
+              ? $('.location-layout')
+              : $('.contact-layout');
+    if (target?.parentNode) target.parentNode.insertBefore(figure, target);
   }
 
   function setBodyText(container, value) {
@@ -191,18 +256,6 @@
     const locations = Array.isArray(content.deliveryLocations) && content.deliveryLocations.length
       ? content.deliveryLocations
       : DEFAULT_LOCATIONS;
-    const select = $('#delivery-location');
-    if (select) {
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = 'Teslimat yeri seçin';
-      select.replaceChildren(placeholder, ...locations.map(name => {
-        const option = document.createElement('option');
-        option.value = name;
-        option.textContent = name;
-        return option;
-      }));
-    }
     const list = $('#delivery-location-list');
     if (list) {
       list.replaceChildren(...locations.map(name => {
@@ -211,6 +264,88 @@
         return item;
       }));
     }
+    renderMapMarkers(locations);
+    renderLocationSelects(locations);
+  }
+
+  function renderLocationSelects(locations) {
+    $$('[data-location-select]').forEach(select => {
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = select.dataset.locationSelect === 'pickup'
+        ? 'Alış noktası seçin'
+        : 'İade noktası seçin';
+      select.replaceChildren(placeholder, ...locations.map(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        return option;
+      }));
+    });
+  }
+
+  function mapPosition(name, index, length) {
+    const value = name.toLocaleLowerCase('tr');
+    const known = [
+      [/kayseri.*havalimanı/, 88, 17],
+      [/nevşehir.*havalimanı|kapadokya.*havalimanı/, 29, 22],
+      [/avanos/, 57, 30],
+      [/gülşehir|merkez ofis|otogar/, 19, 62],
+      [/nevşehir merkez/, 45, 54],
+      [/ürgüp/, 76, 48],
+      [/göreme/, 67, 67],
+      [/uçhisar/, 46, 77]
+    ].find(([pattern]) => pattern.test(value));
+    if (known) return known.slice(1);
+    const angle = (Math.PI * 2 * index / Math.max(length, 1)) - Math.PI / 2;
+    return [50 + Math.cos(angle) * 34, 50 + Math.sin(angle) * 31];
+  }
+
+  function renderMapMarkers(locations) {
+    const map = $('[data-delivery-map]');
+    if (!map) return;
+    map.querySelectorAll('.map-marker').forEach(marker => marker.remove());
+    locations.forEach((name, index) => {
+      const marker = document.createElement('a');
+      const [x, y] = mapPosition(name, index, locations.length);
+      const url = new URL('https://www.google.com/maps/search/');
+      url.searchParams.set('api', '1');
+      url.searchParams.set('query', name);
+      marker.className = 'map-marker';
+      marker.href = url.href;
+      marker.target = '_blank';
+      marker.rel = 'noopener noreferrer';
+      marker.style.left = `${x}%`;
+      marker.style.top = `${y}%`;
+      marker.title = `${name} - haritada görüntüle`;
+      marker.setAttribute('aria-label', `${name} teslimat noktası; haritada aç`);
+      const dot = document.createElement('span');
+      dot.className = 'map-marker-dot';
+      const label = document.createElement('span');
+      label.className = 'map-marker-label';
+      label.textContent = name.length > 20 ? `${name.slice(0, 18)}…` : name;
+      marker.append(dot, label);
+      map.append(marker);
+    });
+  }
+
+  function vehicleLabel(vehicle) {
+    return [vehicle.brand, vehicle.model, vehicle.year].filter(Boolean).join(' ');
+  }
+
+  function renderVehicleOptions(vehicles) {
+    const validVehicles = Array.isArray(vehicles) ? vehicles.filter(vehicle => vehicle.brand && vehicle.model) : [];
+    $$('[data-vehicle-select]').forEach(select => {
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Araç seçin';
+      select.replaceChildren(placeholder, ...validVehicles.map(vehicle => {
+        const option = document.createElement('option');
+        option.value = vehicleLabel(vehicle);
+        option.textContent = vehicleLabel(vehicle);
+        return option;
+      }));
+    });
   }
 
   function renderFleet(vehicles) {
@@ -247,7 +382,8 @@
       });
       const link = document.createElement('a');
       link.className = 'vehicle-contact';
-      link.href = '/iletisim';
+      link.href = '#availability-dialog';
+      link.dataset.availabilityVehicle = vehicleLabel(vehicle);
       link.textContent = 'Müsaitliği sor';
       const arrow = document.createElement('span');
       arrow.setAttribute('aria-hidden', 'true');
@@ -273,11 +409,15 @@
       const response = await fetch('/api/public-content', { cache: 'no-store', credentials: 'same-origin' });
       if (!response.ok) throw new Error(`Site içeriği alınamadı (${response.status})`);
       const result = await response.json();
+      fleetVehicles = Array.isArray(result.vehicles) ? result.vehicles : [];
       applyBrand(result.data);
+      applyTheme(result.data);
       applyPageContent(result.data);
+      applyPageVisual(result.data);
       applySchema(result.data);
       renderLocations(result.data);
       renderFleet(result.vehicles);
+      renderVehicleOptions(fleetVehicles);
       $$('[data-current-year]').forEach(element => {
         element.textContent = String(new Date().getFullYear());
       });
@@ -325,34 +465,150 @@
     return `${year}-${month}-${day}`;
   }
 
+  function formatDate(value) {
+    if (!value) return '';
+    const [year, month, day] = value.split('-').map(Number);
+    return new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      .format(new Date(year, month - 1, day));
+  }
+
+  function rentalMessage(values) {
+    return [
+      'Merhaba, araç müsaitliği hakkında bilgi almak istiyorum.',
+      `Araç: ${values.vehicle}`,
+      `Alış: ${formatDate(values.pickupDate)} saat ${values.pickupTime}`,
+      `Alış noktası: ${values.pickupLocation}`,
+      `İade: ${formatDate(values.returnDate)} saat ${values.returnTime}`,
+      `İade noktası: ${values.returnLocation}`
+    ].join('\n');
+  }
+
+  function openWhatsAppRequest(values) {
+    if (!whatsappDigits) {
+      window.location.href = '/iletisim';
+      return;
+    }
+    const url = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(rentalMessage(values))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function validateRentalPeriod(form) {
+    const pickupDate = $('[name="pickupDate"]', form);
+    const pickupTime = $('[name="pickupTime"]', form);
+    const returnDate = $('[name="returnDate"]', form);
+    const returnTime = $('[name="returnTime"]', form);
+    const complete = pickupDate.value && pickupTime.value && returnDate.value && returnTime.value;
+    const invalid = Boolean(complete && (returnDate.value < pickupDate.value ||
+      (returnDate.value === pickupDate.value && returnTime.value <= pickupTime.value)));
+    returnTime.setCustomValidity(invalid ? 'İade zamanı alış zamanından sonra olmalıdır.' : '');
+    return !invalid;
+  }
+
+  function formRentalValues(form) {
+    return {
+      vehicle: $('[name="vehicle"]', form).value,
+      pickupDate: $('[name="pickupDate"]', form).value,
+      pickupTime: $('[name="pickupTime"]', form).value,
+      pickupLocation: $('[name="pickupLocation"]', form).value,
+      returnDate: $('[name="returnDate"]', form).value,
+      returnTime: $('[name="returnTime"]', form).value,
+      returnLocation: $('[name="returnLocation"]', form).value
+    };
+  }
+
+  function setRentalDateLimits(form) {
+    const pickupDate = $('[name="pickupDate"]', form);
+    const returnDate = $('[name="returnDate"]', form);
+    const today = localDateString(new Date());
+    pickupDate.min = today;
+    returnDate.min = today;
+    pickupDate.addEventListener('change', () => {
+      returnDate.min = pickupDate.value || today;
+      if (returnDate.value && returnDate.value < returnDate.min) returnDate.value = returnDate.min;
+      validateRentalPeriod(form);
+    });
+    form.addEventListener('input', () => validateRentalPeriod(form));
+    form.addEventListener('change', () => validateRentalPeriod(form));
+  }
+
   function initQuickRequest() {
     const form = $('#quick-request-form');
     if (!form) return;
-    const pickup = $('#pickup-date');
-    const returnDate = $('#return-date');
-    const today = localDateString(new Date());
-    pickup.min = today;
-    returnDate.min = today;
-    pickup.addEventListener('change', () => {
-      returnDate.min = pickup.value || today;
-      if (returnDate.value && returnDate.value < returnDate.min) returnDate.value = returnDate.min;
+    setRentalDateLimits(form);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!validateRentalPeriod(form) || !form.reportValidity()) return;
+      openWhatsAppRequest(formRentalValues(form));
+    });
+  }
+
+  function initAvailabilityDialog() {
+    const dialog = document.createElement('dialog');
+    dialog.id = 'availability-dialog';
+    dialog.className = 'availability-dialog';
+    dialog.setAttribute('aria-labelledby', 'availability-dialog-title');
+    dialog.innerHTML = `
+      <div class="availability-dialog-head">
+        <div><span class="availability-kicker">REZERVASYON TALEBİ</span><h2 id="availability-dialog-title">Araç müsaitliğini sorun</h2></div>
+        <button type="button" class="availability-close" aria-label="Pencereyi kapat">×</button>
+      </div>
+      <p class="availability-lead">Tarih, saat ve teslimat noktalarını seçin. Bilgiler WhatsApp mesajınıza eklenecek.</p>
+      <form class="availability-form">
+        <label class="field"><span>Araç</span><select name="vehicle" data-vehicle-select required><option value="">Araç seçin</option></select></label>
+        <div class="field-row">
+          <label class="field"><span>Alış tarihi</span><input type="date" name="pickupDate" required></label>
+          <label class="field"><span>Alış saati</span><input type="time" name="pickupTime" required></label>
+        </div>
+        <label class="field"><span>Alış teslimat noktası</span><select name="pickupLocation" data-location-select="pickup" required><option value="">Alış noktası seçin</option></select></label>
+        <div class="field-row">
+          <label class="field"><span>İade tarihi</span><input type="date" name="returnDate" required></label>
+          <label class="field"><span>İade saati</span><input type="time" name="returnTime" required></label>
+        </div>
+        <label class="field"><span>İade teslimat noktası</span><select name="returnLocation" data-location-select="return" required><option value="">İade noktası seçin</option></select></label>
+        <button class="button button-red request-submit" type="submit">WhatsApp'ta talep oluştur <span aria-hidden="true">→</span></button>
+      </form>`;
+    document.body.append(dialog);
+    const form = $('.availability-form', dialog);
+    setRentalDateLimits(form);
+    $('.availability-close', dialog).addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      const trigger = document.activeElement;
+      if (trigger?.matches('[data-availability-vehicle]')) trigger.focus();
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
-      const number = whatsappDigits;
-      const message = [
-        'Merhaba, araç müsaitliği hakkında bilgi almak istiyorum.',
-        `Teslimat yeri: ${$('#delivery-location').value}`,
-        `Alış tarihi: ${pickup.value}`,
-        `İade tarihi: ${returnDate.value}`,
-        `Araç tercihi: ${$('#vehicle-preference').value.trim() || 'Belirtilmedi'}`
-      ].join('\n');
-      window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+      if (!validateRentalPeriod(form) || !form.reportValidity()) return;
+      openWhatsAppRequest(formRentalValues(form));
+      dialog.close();
+    });
+    document.addEventListener('click', event => {
+      const trigger = event.target.closest('[data-availability-vehicle]');
+      if (!trigger) return;
+      event.preventDefault();
+      renderVehicleOptions(fleetVehicles);
+      const select = $('[name="vehicle"]', form);
+      const requestedVehicle = trigger.dataset.availabilityVehicle;
+      select.value = [...select.options].some(option => option.value === requestedVehicle)
+        ? requestedVehicle
+        : '';
+      const pickupDate = $('[name="pickupDate"]', form);
+      const returnDate = $('[name="returnDate"]', form);
+      if (!pickupDate.value) pickupDate.value = localDateString(new Date());
+      if (!returnDate.value || returnDate.value <= pickupDate.value) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        returnDate.value = localDateString(tomorrow);
+      }
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else window.location.href = '/iletisim';
     });
   }
 
   initMenu();
   initQuickRequest();
+  initAvailabilityDialog();
   loadContent();
 })();

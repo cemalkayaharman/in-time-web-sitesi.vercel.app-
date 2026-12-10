@@ -1,5 +1,5 @@
 import { hasAppHeader, isAuthenticated, readJson, send, sql } from './_lib/server.js';
-import { ensureSiteContentSchema, isValidSiteContent, readSiteContent } from './_lib/site-content.js';
+import { ensureSiteContentSchema, isValidSiteContent, normalizeSiteContent, readSiteContent } from './_lib/site-content.js';
 
 export default async function handler(req, res) {
   if (!isAuthenticated(req)) return send(res, 401, { error: 'Giriş gerekli' });
@@ -11,8 +11,12 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       if (!hasAppHeader(req)) return send(res, 403, { error: 'Geçersiz istek' });
-      const data = await readJson(req);
-      if (!isValidSiteContent(data)) return send(res, 400, { error: 'Site içeriği alanları geçersiz veya çok uzun' });
+      const input = await readJson(req);
+      if (!isValidSiteContent(input)) return send(res, 400, { error: 'Site içeriği alanları geçersiz veya çok uzun' });
+      const data = normalizeSiteContent(input);
+      if (JSON.stringify(data).length > 4_000_000 || !isValidSiteContent(data)) {
+        return send(res, 400, { error: 'Site içeriği alanları geçersiz veya çok uzun' });
+      }
       await ensureSiteContentSchema();
       const rows = await sql()`
         INSERT INTO site_content (id, data, updated_at)
