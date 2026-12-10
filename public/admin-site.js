@@ -3,7 +3,7 @@
     home: 'Ana Sayfa',
     fleet: 'Ekonomik Filomuz',
     coverage: 'Kasko ve Güvence',
-    business: 'İşletmemiz',
+    business: 'Hakkımızda',
     location: 'Konum',
     contact: 'İletişim'
   };
@@ -29,8 +29,21 @@
     ['seoDescription', 'Google açıklaması'],
     ['keywords', 'İlgili arama ifadeleri']
   ];
+  const THEME_FIELDS = [
+    ['theme.primaryColor', 'Ana koyu renk', false, false, 'color'],
+    ['theme.accentColor', 'Vurgu rengi', false, false, 'color'],
+    ['theme.surfaceColor', 'Açık zemin rengi', false, false, 'color'],
+    ['visuals.backgroundImage', 'Tüm sayfaların arka plan görseli', false, false, 'image']
+  ];
+  const PAGE_VISUAL_FIELDS = Object.entries(PAGE_LABELS).flatMap(([key, title]) => [
+    [`visuals.pages.${key}.image`, `${title} sayfa görseli`, false, false, 'image'],
+    [`visuals.pages.${key}.secondaryImage`, `${title} içerik görseli`, false, false, 'image'],
+    [`visuals.pages.${key}.position`, 'Görsel kırpma konumu', false, false, 'position']
+  ]);
   const GROUPS = [
     { title: 'Marka ve İletişim', fields: BRAND_FIELDS },
+    { title: 'Site Teması ve Genel Görünüm', fields: THEME_FIELDS },
+    { title: 'Sayfa Görselleri', fields: PAGE_VISUAL_FIELDS },
     ...Object.entries(PAGE_LABELS).map(([key, title]) => ({
       title,
       fields: PAGE_FIELDS.map(([field, label, multiline]) => [`pages.${key}.${field}`, label, multiline])
@@ -57,16 +70,106 @@
     target[last] = value.trim();
   }
 
-  function createField([path, labelText, multiline = false]) {
-    const wrapper = document.createElement('label');
+  function createField([path, labelText, multiline = false, , kind = 'text']) {
+    const wrapper = document.createElement(kind === 'image' ? 'div' : 'label');
     wrapper.className = 'block';
-    const label = document.createElement('span');
+    const label = document.createElement(kind === 'image' ? 'label' : 'span');
     label.className = 'block text-xs font-bold text-slate-700 mb-1.5';
     label.textContent = labelText;
-    const input = document.createElement(multiline ? 'textarea' : 'input');
+    if (kind === 'image') {
+      const current = getValue(path);
+      const preview = document.createElement('img');
+      preview.className = 'mb-3 h-36 w-full rounded-xl border border-slate-200 bg-slate-50 object-contain';
+      preview.alt = `${labelText} önizlemesi`;
+      preview.hidden = !current;
+      if (current) preview.src = current;
+      const url = document.createElement('input');
+      url.type = 'text';
+      url.id = `site-image-${path.replace(/[^a-z0-9-]/gi, '-')}`;
+      url.placeholder = 'Görsel bağlantısı veya aşağıdan dosya yükleyin';
+      url.value = current.startsWith('data:image/') ? '' : current;
+      url.dataset.sitePath = path;
+      url.dataset.siteImageUrl = 'true';
+      url.className = 'w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500';
+      const controls = document.createElement('div');
+      controls.className = 'mt-2 flex flex-wrap items-center gap-3';
+      const uploadButton = document.createElement('button');
+      uploadButton.type = 'button';
+      uploadButton.className = 'inline-flex cursor-pointer items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200';
+      uploadButton.textContent = 'Görsel yükle';
+      const file = document.createElement('input');
+      file.type = 'file';
+      file.accept = 'image/png,image/jpeg,image/webp';
+      file.className = 'hidden';
+      file.dataset.siteImageUpload = path;
+      uploadButton.addEventListener('click', () => file.click());
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'rounded-xl px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50';
+      remove.textContent = 'Görseli kaldır';
+      remove.addEventListener('click', () => {
+        setValue(path, '');
+        url.value = '';
+        preview.removeAttribute('src');
+        preview.hidden = true;
+        file.value = '';
+      });
+      file.addEventListener('change', async () => {
+        const selectedFile = file.files?.[0];
+        if (!selectedFile) return;
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(selectedFile.type) || selectedFile.size > 12 * 1024 * 1024) {
+          showStatus('PNG, JPEG veya WebP biçiminde, en fazla 12 MB boyutunda görsel seçin.', true);
+          file.value = '';
+          return;
+        }
+        try {
+          const dataUrl = await compressImage(selectedFile);
+          if (dataUrl.length > 250_000) throw new Error('Görsel çok büyük; daha küçük bir dosya seçip tekrar deneyin.');
+          setValue(path, dataUrl);
+          url.value = '';
+          preview.src = dataUrl;
+          preview.hidden = false;
+        } catch (error) {
+          showStatus(error.message || 'Görsel işlenemedi.', true);
+          file.value = '';
+        }
+      });
+      url.addEventListener('input', () => {
+        const value = url.value.trim();
+        if (!value) return;
+        if (value.startsWith('/') && !value.startsWith('//') || /^https?:\/\//i.test(value)) {
+          preview.src = value;
+          preview.hidden = false;
+          setValue(path, value);
+        }
+      });
+      controls.append(uploadButton, remove, file);
+      label.htmlFor = url.id;
+      wrapper.append(label, preview, url, controls);
+      return wrapper;
+    }
+
+    const input = document.createElement(kind === 'position' ? 'select' : multiline ? 'textarea' : 'input');
     input.className = 'w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500';
     input.dataset.sitePath = path;
-    if (multiline) {
+    if (kind === 'position') {
+      input.replaceChildren(...[
+        ['center', 'Orta'],
+        ['top', 'Üst'],
+        ['bottom', 'Alt'],
+        ['left', 'Sol'],
+        ['right', 'Sağ']
+      ].map(([value, text]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        return option;
+      }));
+      input.value = getValue(path) || 'center';
+    } else if (kind === 'color') {
+      input.type = 'color';
+      input.value = getValue(path) || '#111a28';
+    } else if (multiline) {
       input.rows = path === 'deliveryLocations' ? 5 : 4;
       input.value = getValue(path);
     } else {
@@ -79,8 +182,38 @@
 
   function showStatus(message, isError = false) {
     const status = $('site-content-status');
+    status.classList.remove('hidden');
     status.textContent = message;
     status.className = `mb-4 rounded-xl px-4 py-3 text-sm ${isError ? 'bg-rose-50 text-rose-800' : 'bg-emerald-50 text-emerald-800'}`;
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const source = new Image();
+      const sourceUrl = URL.createObjectURL(file);
+      source.onload = () => {
+        URL.revokeObjectURL(sourceUrl);
+        const scale = Math.min(1, 1000 / Math.max(source.width, source.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(source.width * scale));
+        canvas.height = Math.max(1, Math.round(source.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) return reject(new Error('Görsel dönüştürme desteklenmiyor.'));
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => {
+          if (!blob) return reject(new Error('Görsel sıkıştırılamadı.'));
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Görsel okunamadı.'));
+          reader.readAsDataURL(blob);
+        }, 'image/webp', 0.78);
+      };
+      source.onerror = () => {
+        URL.revokeObjectURL(sourceUrl);
+        reject(new Error('Görsel açılamadı.'));
+      };
+      source.src = sourceUrl;
+    });
   }
 
   function renderFields() {
@@ -96,7 +229,7 @@
       fields.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
       group.fields.forEach(field => {
         const element = createField(field);
-        if (field[2] || field[0] === 'brand.address' || field[0] === 'brand.logo' || field[0].endsWith('.body') || field[0].endsWith('.seoDescription')) {
+        if (field[2] || field[4] === 'image' || field[0] === 'brand.address' || field[0].endsWith('.body') || field[0].endsWith('.seoDescription')) {
           element.classList.add('md:col-span-2');
         }
         fields.append(element);
@@ -129,7 +262,10 @@
     const button = $('site-content-form').querySelector('[type="submit"]');
     button.disabled = true;
     try {
-      $('site-content-fields').querySelectorAll('[data-site-path]').forEach(input => setValue(input.dataset.sitePath, input.value));
+      $('site-content-fields').querySelectorAll('[data-site-path]').forEach(input => {
+        if (input.dataset.siteImageUrl && !input.value.trim()) return;
+        setValue(input.dataset.sitePath, input.value);
+      });
       const response = await window.app.apiFetch('/api/site-content', {
         method: 'POST',
         body: JSON.stringify(content)

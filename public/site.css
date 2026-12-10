@@ -9,6 +9,8 @@
   --red-dark: #ad1f2e;
   --paper: #f4f6f8;
   --white: #fff;
+  --site-surface: #f4f6f8;
+  --site-background-image: none;
   --muted: #657185;
   --line: #dce2e8;
   --shell: 1200px;
@@ -19,7 +21,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; background: var(--white); color: var(--ink); }
+body { margin: 0; min-width: 320px; background-color: var(--site-surface); background-image: linear-gradient(rgba(255,255,255,.91), rgba(255,255,255,.91)), var(--site-background-image), radial-gradient(ellipse at 12% 9%, color-mix(in srgb, var(--red) 11%, transparent), transparent 30%), radial-gradient(ellipse at 88% 48%, rgba(17,26,40,.08), transparent 28%); background-position: center; background-size: cover; background-attachment: fixed; color: var(--ink); }
 body, input, select, button { font: inherit; }
 a { color: inherit; text-decoration: none; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
@@ -42,8 +44,8 @@ p { line-height: 1.68; }
 .header-inner { min-height: 86px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brand-lockup { flex: 0 0 260px; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-logo { width: 58px; height: 58px; flex: 0 0 58px; object-fit: cover; border-radius: 12px; }
-.brand-lines { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 190px; min-width: 0; }
-.brand-line { display: flex; justify-content: space-between; width: 100%; white-space: nowrap; text-transform: uppercase; }
+.brand-lines { display: flex; flex-direction: column; justify-content: center; gap: 1px; width: 190px; min-width: 0; }
+.brand-line { display: block; width: 100%; white-space: nowrap; text-transform: uppercase; word-spacing: .08em; }
 .brand-line-primary { font-size: 11px; font-weight: 900; letter-spacing: .045em; color: var(--ink); }
 .brand-line-secondary { font-size: 10px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
 .primary-nav { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.65vw, 24px); }
@@ -54,7 +56,7 @@ p { line-height: 1.68; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #28a36a; box-shadow: 0 0 0 3px #e6f4ec; }
 .menu-toggle { display: none; border: 1px solid var(--line); border-radius: 7px; padding: 9px 13px; background: var(--white); color: var(--ink); font-size: 12px; font-weight: 800; }
 
-.home-hero { position: relative; overflow: hidden; min-height: 640px; display: flex; align-items: center; background: var(--night); color: var(--white); }
+.home-hero { position: relative; overflow: hidden; min-height: 640px; display: flex; align-items: center; background-color: var(--night); background-image: linear-gradient(90deg, rgba(17,26,40,.96) 0%, rgba(17,26,40,.82) 52%, rgba(17,26,40,.62) 100%), var(--home-hero-image, none); background-position: center; background-size: cover; color: var(--white); }
 .home-hero::before { position: absolute; inset: 0 0 auto; height: 4px; background: var(--red); content: ""; }
 .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(370px, .86fr); align-items: center; gap: clamp(44px, 8vw, 116px); padding-block: 78px 84px; }
 .hero-copy { max-width: 610px; }
@@ -135,6 +137,8 @@ p { line-height: 1.68; }
 
 .page-main { min-height: 66vh; }
 .page-heading { padding-block: 91px 58px; }
+.managed-page-visual { margin-block: 24px 0; overflow: hidden; border-radius: 12px; }
+.managed-page-visual img { width: 100%; height: clamp(190px, 30vw, 360px); object-fit: cover; }
 
 .page-heading h1 { max-width: 850px; margin-bottom: 17px; color: var(--ink); }
 .page-intro { max-width: 68ch; margin-bottom: 22px; color: #4c596b; font-size: clamp(15px, 1.3vw, 18px); }
@@ -173,7 +177,7 @@ p { line-height: 1.68; }
 .coverage-steps h3 { margin: 12px 0 7px; font-size: 14px; }
 .coverage-steps p { max-width: 34ch; margin: 0; color: var(--muted); font-size: 12px; }
 
-.business-hero { background: var(--paper); }
+.business-hero { background: linear-gradient(125deg, var(--paper), #fff 65%, color-mix(in srgb, var(--red) 8%, transparent)); }
 .business-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: center; gap: 80px; min-height: 420px; padding-block: 62px; }
 .business-layout h1 { margin-bottom: 18px; }
 .business-layout .page-intro { margin-bottom: 17px; }
@@ -204,6 +208,10 @@ p { line-height: 1.68; }
 .map-dot-main, .map-dot-end { fill: var(--red); }
 .delivery-map text { fill: #374557; font-family: inherit; font-size: 12px; font-weight: 800; }
 .map-caption { position: absolute; right: 0; bottom: 0; left: 0; padding: 8px 12px; background: rgba(255,255,255,.85); color: #596679; font-size: 9px; }
+.map-marker { position: absolute; z-index: 2; display: grid; justify-items: center; transform: translate(-50%, -50%); }
+.map-marker-dot { display: block; width: 15px; height: 15px; border: 3px solid #fff; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--red), 0 3px 8px rgba(20,35,50,.28); transition: transform .18s ease; }
+.map-marker:hover .map-marker-dot, .map-marker:focus-visible .map-marker-dot { transform: scale(1.2); }
+.map-marker-label { max-width: 156px; margin-top: 5px; border: 1px solid rgba(30,45,60,.12); border-radius: 4px; padding: 4px 6px; background: rgba(255,255,255,.92); color: #253447; font-size: 9px; font-weight: 800; line-height: 1.2; text-align: center; white-space: nowrap; box-shadow: 0 2px 6px rgba(20,35,50,.1); }
 .delivery-section { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 70px; border-top: 1px solid var(--line); padding-block: 46px 72px; }
 
 .delivery-section h2 { margin-bottom: 15px; font-size: 34px; }
@@ -230,6 +238,20 @@ p { line-height: 1.68; }
 .contact-detail > a strong { min-width: 80px; color: var(--ink); }
 .contact-detail > a small { flex: 1; color: var(--muted); font-size: 10px; }
 .contact-detail > a span { color: var(--red-dark); }
+
+.availability-dialog { width: min(560px, calc(100% - 28px)); max-height: min(92vh, 860px); overflow-y: auto; border: 1px solid #dce2e8; border-radius: 14px; padding: 25px; background: var(--white); color: var(--ink); box-shadow: 0 25px 80px rgba(10,20,35,.28); }
+.availability-dialog::backdrop { background: rgba(10,18,30,.68); backdrop-filter: blur(3px); }
+.availability-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.availability-dialog-head h2 { margin: 4px 0 0; font-size: 31px; }
+.availability-kicker { color: var(--red-dark); font-size: 9px; font-weight: 900; letter-spacing: .14em; }
+.availability-close { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--ink); font-size: 24px; line-height: 1; }
+.availability-lead { margin: 10px 0 20px; color: var(--muted); font-size: 12px; }
+.availability-form { display: grid; gap: 13px; }
+.availability-form .field { color: var(--ink); font-size: 11px; }
+.availability-form .field small { color: var(--muted); }
+.availability-form .field input, .availability-form .field select { min-height: 45px; border-color: var(--line); border-radius: 6px; background: #f8fafb; color: var(--ink); font-size: 13px; }
+.availability-form .field option { color: var(--ink); }
+.availability-form .button-red { color: var(--white); }
 
 @media (max-width: 1100px) {
   .brand-lockup { flex-basis: 225px; }
@@ -326,6 +348,7 @@ p { line-height: 1.68; }
   .location-layout { grid-template-columns: 1fr; gap: 32px; padding-bottom: 48px; }
   .location-address h2 { font-size: 31px; }
   .delivery-map { min-height: 260px; }
+  .map-marker-label { max-width: 100px; font-size: 8px; }
   .delivery-section { grid-template-columns: 1fr; gap: 22px; padding-block: 35px 48px; }
   .delivery-section h2 { font-size: 30px; }
   .delivery-list { gap: 0 12px; }
@@ -340,6 +363,8 @@ p { line-height: 1.68; }
   .brand-line-primary { font-size: 8px; }
   .brand-line-secondary { font-size: 7px; }
   .header-whatsapp { font-size: 9px; }
+  .availability-dialog { padding: 18px; }
+  .availability-dialog-head h2 { font-size: 27px; }
   .delivery-list { grid-template-columns: 1fr; }
 }
 
