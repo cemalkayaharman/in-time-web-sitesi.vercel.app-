@@ -32,7 +32,7 @@ const types = {
 const publicFiles = new Set([
   'index.html', 'app.js', 'enhancements.js', 'styles.css', 'manifest.json', 'sw.js',
   'icon-192.png', 'icon-512.png', 'site.js', 'site.css', 'admin-site.js',
-  'in-time-rent-a-car-icon.png', 'robots.txt', 'sitemap.xml',
+  'in-time-rent-a-car-icon.png', 'hero-suv.jpg', 'robots.txt', 'sitemap.xml',
   'ekonomik-filomuz.html', 'kasko-ve-guvence.html', 'isletmemiz.html', 'konum.html', 'iletisim.html',
   'admin/index.html'
 ]);

@@ -121,18 +121,18 @@
   function applyTheme(content) {
     const theme = content.theme || {};
     const root = document.documentElement;
-    root.style.setProperty('--night', theme.primaryColor || '#111a28');
-    root.style.setProperty('--red', theme.accentColor || '#d02b3b');
-    root.style.setProperty('--red-dark', `color-mix(in srgb, ${theme.accentColor || '#d02b3b'} 82%, #000)`);
-    root.style.setProperty('--paper', theme.surfaceColor || '#f4f6f8');
-    root.style.setProperty('--site-surface', theme.surfaceColor || '#f4f6f8');
+    root.style.setProperty('--night', theme.primaryColor || '#141a21');
+    root.style.setProperty('--red', theme.accentColor || '#d32f3a');
+    root.style.setProperty('--red-dark', `color-mix(in srgb, ${theme.accentColor || '#d32f3a'} 82%, #000)`);
+    root.style.setProperty('--paper', theme.surfaceColor || '#f4f5f6');
+    root.style.setProperty('--site-surface', theme.surfaceColor || '#f4f5f6');
     root.style.setProperty('--site-background-image', 'none');
     const backgroundImage = safeImageUrl(content.visuals?.backgroundImage);
     if (backgroundImage) {
       root.style.setProperty('--site-background-image', `url("${backgroundImage.replace(/["\\\n\r]/g, '')}")`);
     }
     const themeColor = $('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme.primaryColor || '#111a28';
+    if (themeColor) themeColor.content = theme.primaryColor || '#141a21';
   }
 
   function applyPageVisual(content) {

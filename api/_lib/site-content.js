@@ -25,9 +25,9 @@ export const DEFAULT_SITE_CONTENT = {
     'Kayseri Havalimanı'
   ],
   theme: {
-    primaryColor: '#111a28',
-    accentColor: '#d02b3b',
-    surfaceColor: '#f4f6f8'
+    primaryColor: '#141a21',
+    accentColor: '#d32f3a',
+    surfaceColor: '#f4f5f6'
   },
   visuals: {
     backgroundImage: '',
