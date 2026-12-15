@@ -40,7 +40,7 @@ p { line-height: 1.65; }
 .shell { width: min(var(--shell), calc(100% - 48px)); margin-inline: auto; }
 .skip-link { position: absolute; z-index: 100; top: 8px; left: 8px; padding: 12px 16px; background: var(--white); color: var(--ink); transform: translateY(-160%); }
 .skip-link:focus { transform: translateY(0); }
-:focus-visible { outline: 3px solid #ff7b82; outline-offset: 3px; }
+:focus-visible { outline: 3px solid #e24b59; outline-offset: 3px; }
 
 .site-header { position: relative; z-index: 20; border-bottom: 1px solid #e8eaec; background: #fff; }
 .header-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
