@@ -168,7 +168,7 @@
       input.value = getValue(path) || 'center';
     } else if (kind === 'color') {
       input.type = 'color';
-      input.value = getValue(path) || '#111a28';
+      input.value = getValue(path) || '#141a21';
     } else if (multiline) {
       input.rows = path === 'deliveryLocations' ? 5 : 4;
       input.value = getValue(path);
