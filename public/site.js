@@ -121,27 +121,27 @@
   function applyTheme(content) {
     const theme = content.theme || {};
     const root = document.documentElement;
-    root.style.setProperty('--night', theme.primaryColor || '#141a21');
-    root.style.setProperty('--red', theme.accentColor || '#d32f3a');
-    root.style.setProperty('--red-dark', `color-mix(in srgb, ${theme.accentColor || '#d32f3a'} 82%, #000)`);
-    root.style.setProperty('--paper', theme.surfaceColor || '#f4f5f6');
-    root.style.setProperty('--site-surface', theme.surfaceColor || '#f4f5f6');
-    root.style.setProperty('--site-background-image', 'none');
-    const backgroundImage = safeImageUrl(content.visuals?.backgroundImage);
-    if (backgroundImage) {
-      root.style.setProperty('--site-background-image', `url("${backgroundImage.replace(/["\\\n\r]/g, '')}")`);
-    }
+    const primaryColor = theme.primaryColor || '#17393c';
+    const accentColor = theme.accentColor || '#b63936';
+    root.style.setProperty('--night', primaryColor);
+    root.style.setProperty('--red', accentColor);
+    root.style.setProperty('--red-dark', `color-mix(in srgb, ${accentColor} 82%, #000)`);
+    root.style.setProperty('--site-surface', theme.surfaceColor || '#f5f2ea');
     const themeColor = $('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme.primaryColor || '#141a21';
+    if (themeColor) themeColor.content = primaryColor;
   }
 
   function applyPageVisual(content) {
     const visual = content.visuals?.pages?.[pageKey];
     const image = safeImageUrl(visual?.image);
     const position = ['center', 'top', 'bottom', 'left', 'right'].includes(visual?.position) ? visual.position : 'center';
-    if (image && pageKey === 'home') {
-      const hero = $('.home-hero');
-      if (hero) hero.style.setProperty('--home-hero-image', `url("${image.replace(/["\\\n\r]/g, '')}")`);
+    if (pageKey === 'home') {
+      const heroImage = safeImageUrl(content.visuals?.backgroundImage) || image;
+      const hero = $('[data-home-photo]');
+      if (hero && heroImage) {
+        hero.src = heroImage;
+        hero.style.objectPosition = position;
+      }
     } else if (image) {
       const target = $('.business-hero, .page-heading');
       if (target?.parentNode) {
@@ -549,7 +549,7 @@
     dialog.setAttribute('aria-labelledby', 'availability-dialog-title');
     dialog.innerHTML = `
       <div class="availability-dialog-head">
-        <div><span class="availability-kicker">REZERVASYON TALEBİ</span><h2 id="availability-dialog-title">Araç müsaitliğini sorun</h2></div>
+        <div><h2 id="availability-dialog-title">Araç müsaitliğini sorun</h2></div>
         <button type="button" class="availability-close" aria-label="Pencereyi kapat">×</button>
       </div>
       <p class="availability-lead">Tarih, saat ve teslimat noktalarını seçin. Bilgiler WhatsApp mesajınıza eklenecek.</p>

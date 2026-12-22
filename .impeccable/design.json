@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-03-19T00:00:00.000Z",
+  "title": "Design System: In Time Rent A Car",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "oklch(26.9% 0.017 189.9)",
+        "tonalRamp": ["oklch(15% 0.017 189.9)", "oklch(25% 0.017 189.9)", "oklch(35% 0.017 189.9)", "oklch(45% 0.017 189.9)", "oklch(55% 0.017 189.9)", "oklch(65% 0.017 189.9)", "oklch(75% 0.017 189.9)", "oklch(95% 0.017 189.9)"]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(42.2% 0.018 186.0)",
+        "tonalRamp": ["oklch(15% 0.018 186.0)", "oklch(25% 0.018 186.0)", "oklch(35% 0.018 186.0)", "oklch(45% 0.018 186.0)", "oklch(55% 0.018 186.0)", "oklch(65% 0.018 186.0)", "oklch(75% 0.018 186.0)", "oklch(95% 0.018 186.0)"]
+      },
+      "night": {
+        "role": "primary",
+        "displayName": "Deep Petrol",
+        "canonical": "oklch(32.1% 0.040 203.1)",
+        "tonalRamp": ["oklch(15% 0.040 203.1)", "oklch(25% 0.040 203.1)", "oklch(35% 0.040 203.1)", "oklch(45% 0.040 203.1)", "oklch(55% 0.040 203.1)", "oklch(65% 0.040 203.1)", "oklch(75% 0.040 203.1)", "oklch(95% 0.040 203.1)"]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Carmine Action",
+        "canonical": "oklch(52.8% 0.162 25.8)",
+        "tonalRamp": ["oklch(15% 0.162 25.8)", "oklch(25% 0.162 25.8)", "oklch(35% 0.162 25.8)", "oklch(45% 0.162 25.8)", "oklch(55% 0.162 25.8)", "oklch(65% 0.162 25.8)", "oklch(75% 0.162 25.8)", "oklch(95% 0.162 25.8)"]
+      },
+      "red-dark": {
+        "role": "secondary",
+        "displayName": "Muted Carmine",
+        "canonical": "oklch(44.8% 0.138 25.2)",
+        "tonalRamp": ["oklch(15% 0.138 25.2)", "oklch(25% 0.138 25.2)", "oklch(35% 0.138 25.2)", "oklch(45% 0.138 25.2)", "oklch(55% 0.138 25.2)", "oklch(65% 0.138 25.2)", "oklch(75% 0.138 25.2)", "oklch(95% 0.138 25.2)"]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(96.4% 0.010 93.6)",
+        "tonalRamp": ["oklch(15% 0.010 93.6)", "oklch(25% 0.010 93.6)", "oklch(35% 0.010 93.6)", "oklch(45% 0.010 93.6)", "oklch(55% 0.010 93.6)", "oklch(65% 0.010 93.6)", "oklch(75% 0.010 93.6)", "oklch(95% 0.010 93.6)"]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "oklch(99.7% 0.005 95.1)",
+        "tonalRamp": ["oklch(15% 0.005 95.1)", "oklch(25% 0.005 95.1)", "oklch(35% 0.005 95.1)", "oklch(45% 0.005 95.1)", "oklch(55% 0.005 95.1)", "oklch(65% 0.005 95.1)", "oklch(75% 0.005 95.1)", "oklch(95% 0.005 95.1)"]
+      },
+      "site-surface": {
+        "role": "neutral",
+        "displayName": "Soft Site Surface",
+        "canonical": "oklch(96.1% 0.011 89.7)",
+        "tonalRamp": ["oklch(15% 0.011 89.7)", "oklch(25% 0.011 89.7)", "oklch(35% 0.011 89.7)", "oklch(45% 0.011 89.7)", "oklch(55% 0.011 89.7)", "oklch(65% 0.011 89.7)", "oklch(75% 0.011 89.7)", "oklch(95% 0.011 89.7)"]
+      },
+      "gold": {
+        "role": "tertiary",
+        "displayName": "Route Brass",
+        "canonical": "oklch(65.8% 0.099 78.9)",
+        "tonalRamp": ["oklch(15% 0.099 78.9)", "oklch(25% 0.099 78.9)", "oklch(35% 0.099 78.9)", "oklch(45% 0.099 78.9)", "oklch(55% 0.099 78.9)", "oklch(65% 0.099 78.9)", "oklch(75% 0.099 78.9)", "oklch(95% 0.099 78.9)"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Sage Ink",
+        "canonical": "oklch(50.0% 0.019 182.1)",
+        "tonalRamp": ["oklch(15% 0.019 182.1)", "oklch(25% 0.019 182.1)", "oklch(35% 0.019 182.1)", "oklch(45% 0.019 182.1)", "oklch(55% 0.019 182.1)", "oklch(65% 0.019 182.1)", "oklch(75% 0.019 182.1)", "oklch(95% 0.019 182.1)"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Quiet Sage Line",
+        "canonical": "oklch(90.4% 0.010 140.5)",
+        "tonalRamp": ["oklch(15% 0.010 140.5)", "oklch(25% 0.010 140.5)", "oklch(35% 0.010 140.5)", "oklch(45% 0.010 140.5)", "oklch(55% 0.010 140.5)", "oklch(65% 0.010 140.5)", "oklch(75% 0.010 140.5)", "oklch(95% 0.010 140.5)"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Hero Display",
+        "purpose": "Photo-overlay headlines and the most important page statement."
+      },
+      "headline": {
+        "displayName": "Section Headline",
+        "purpose": "Page and section headings that organize service information."
+      },
+      "body": {
+        "displayName": "Reading Body",
+        "purpose": "Descriptions and instructions that need comfortable line rhythm."
+      },
+      "label": {
+        "displayName": "Functional Label",
+        "purpose": "Compact navigation, field, and metadata labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hero-frame",
+        "value": "0 20px 46px rgba(27, 44, 40, .16)",
+        "purpose": "Anchors the photo-led home hero."
+      },
+      {
+        "name": "request-panel",
+        "value": "0 16px 38px rgba(27, 44, 40, .08)",
+        "purpose": "Separates the availability request from its surroundings."
+      },
+      {
+        "name": "fleet-card-hover",
+        "value": "0 12px 24px rgba(23, 49, 45, .1)",
+        "purpose": "Adds restrained depth during fleet-card hover."
+      },
+      {
+        "name": "availability-dialog",
+        "value": "0 25px 80px rgba(10, 30, 28, .24)",
+        "purpose": "Lifts the active availability dialog above its backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "interactive-state",
+        "value": "180ms ease",
+        "purpose": "Keeps button and link feedback immediate and understated."
+      },
+      {
+        "name": "route-trace",
+        "value": "1.5s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Draws the home route line once as a quiet orientation cue."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1100px"
+      },
+      {
+        "name": "tablet",
+        "value": "920px"
+      },
+      {
+        "name": "mobile",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Carmine pill button for the main availability or contact action.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Müsaitlik sor <span aria-hidden=\"true\">→</span></button>",
+      "css": ".ds-button-primary { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; gap: 12px; border: 1px solid transparent; border-radius: 999px; padding: 12px 19px; background: #b63936; color: #fffefa; font: 800 12px/1.2 \"Segoe UI\", Arial, sans-serif; transition: background-color .18s ease, transform .18s ease; } .ds-button-primary:hover { transform: translateY(-2px); background: #922b2a; } .ds-button-primary:focus-visible { outline: 3px solid #b28a46; outline-offset: 3px; } .ds-button-primary:active { transform: translateY(0); }"
+    },
+    {
+      "name": "Light Hero Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Warm-white action button with petrol text for use over photography.",
+      "html": "<a class=\"ds-button-light\" href=\"#\">Filoyu incele <span aria-hidden=\"true\">→</span></a>",
+      "css": ".ds-button-light { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; gap: 12px; border-radius: 999px; padding: 12px 19px; background: #fffefa; color: #17393c; font: 800 12px/1.2 \"Segoe UI\", Arial, sans-serif; transition: background-color .18s ease, transform .18s ease; } .ds-button-light:hover { transform: translateY(-2px); background: #f3e8cd; } .ds-button-light:focus-visible { outline: 3px solid #b28a46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Request Field",
+      "kind": "input",
+      "refersTo": "request-field",
+      "description": "Labeled pickup, return, and vehicle controls with a quiet pale fill.",
+      "html": "<label class=\"ds-field\"><span>Alış tarihi</span><input type=\"date\" aria-label=\"Alış tarihi\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 5px; color: #35423f; font: 750 11px/1.4 \"Segoe UI\", Arial, sans-serif; } .ds-field input { min-height: 43px; border: 1px solid #d6ddd6; border-radius: 8px; padding: 9px 10px; background: #fbfcf8; color: #1d2928; font: 400 12px/1.4 \"Segoe UI\", Arial, sans-serif; } .ds-field input:focus-visible { outline: 3px solid #b28a46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Request Panel",
+      "kind": "card",
+      "refersTo": "request-panel",
+      "description": "Warm-white container for the route cue and availability request.",
+      "html": "<section class=\"ds-request-panel\"><strong>Müsaitlik talebi</strong><p>Tarih ve teslimat noktanızı seçin.</p></section>",
+      "css": ".ds-request-panel { border: 1px solid #e1e2d9; border-radius: 18px; padding: 19px 22px 18px; background: #fffefa; color: #1d2928; box-shadow: 0 16px 38px rgba(27, 44, 40, .08); font-family: \"Segoe UI\", Arial, sans-serif; } .ds-request-panel strong { color: #17393c; font-size: 25px; letter-spacing: -.035em; } .ds-request-panel p { margin: 6px 0 0; color: #4f5f5a; font-size: 11px; line-height: 1.5; }"
+    },
+    {
+      "name": "Primary Navigation Link",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Compact masthead link with a restrained active-page indicator.",
+      "html": "<a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Ana Sayfa</a>",
+      "css": ".ds-nav-link { position: relative; display: inline-block; padding: 12px 0; color: #43514f; font: 750 11px/1.4 \"Segoe UI\", Arial, sans-serif; text-decoration: none; transition: color .18s ease; } .ds-nav-link:hover, .ds-nav-link[aria-current=\"page\"] { color: #922b2a; } .ds-nav-link[aria-current=\"page\"]::after { position: absolute; right: 0; bottom: 4px; left: 0; height: 2px; background: #b28a46; content: \"\"; } .ds-nav-link:focus-visible { outline: 3px solid #b28a46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Fleet Card",
+      "kind": "card",
+      "refersTo": "fleet-card",
+      "description": "Quietly framed vehicle option with a small interactive lift.",
+      "html": "<article class=\"ds-fleet-card\"><small>EKONOMİK SINIF</small><h3>Araç seçeneği</h3><p>Detaylar için bizimle iletişime geçin.</p></article>",
+      "css": ".ds-fleet-card { min-height: 210px; border: 1px solid #dbe1da; border-radius: 14px; padding: 20px; background: #fffefa; color: #1d2928; font-family: \"Segoe UI\", Arial, sans-serif; transition: transform .2s ease, box-shadow .2s ease; } .ds-fleet-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(23, 49, 45, .1); } .ds-fleet-card small { color: #922b2a; font-size: 9px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; } .ds-fleet-card h3 { margin: 10px 0 8px; color: #17393c; font-size: 22px; } .ds-fleet-card p { margin: 0; color: #4f5e59; font-size: 10px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Daylight Route Ledger",
+    "overview": "The public site should feel like a clear, well-kept travel ledger for discovering Kapadokya by car: confident and locally grounded, with the real business and fleet imagery doing the convincing. Warm paper, deep petrol ink, restrained brass route marks, and the brand's carmine action color create a professional identity without turning the rental service into a generic luxury-car campaign.\n\nThe visual hierarchy moves from local proof and a useful availability request to fleet, coverage, business, location, and contact information. Keep the booking language honest: a visitor submits a request, and the business confirms availability and terms separately. Use the actual In Time identity and maintained site imagery; do not imply reservations, insurance coverage, prices, or partnerships that are not confirmed.",
+    "keyCharacteristics": [
+      "Daylight paper surfaces with deep petrol structure.",
+      "Real local business and vehicle photography as primary evidence.",
+      "A route-led visual motif used sparingly to connect discovery and availability.",
+      "Clear, low-friction contact and availability actions."
+    ],
+    "rules": [
+      {
+        "name": "The Quiet Surface Rule",
+        "body": "A configured surface color may tint the page, but the warm paper remains the dominant background; keep the blend subtle.",
+        "section": "colors"
+      },
+      {
+        "name": "The Route Brass Rule",
+        "body": "Gold marks orientation and interaction. It does not replace the primary action color or become a large decorative block.",
+        "section": "colors"
+      },
+      {
+        "name": "The Practical Reading Rule",
+        "body": "Keep rental instructions and form labels sentence-case and readable; reserve uppercase treatment for short metadata labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Depth Rule",
+        "body": "Surfaces are flat or softly framed at rest; reserve stronger elevation for the hero, dialog, and explicit interactive states.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the real In Time logo and the maintained local business or fleet imagery.",
+      "Do keep the service area, delivery choices, and contact routes easy to find.",
+      "Do make the availability action primary and explain that the business confirms the request.",
+      "Do preserve visible focus, readable labels, and responsive navigation.",
+      "Do use petrol for structure, carmine for actions, and brass for small route and focus cues."
+    ],
+    "donts": [
+      "Don't restore a full dark or saturated page background; the daylight paper surface is the system's base.",
+      "Don't let the configured surface color overwhelm the paper background.",
+      "Don't use stock luxury-car imagery or replace the real local business context with generic travel decoration.",
+      "Don't imply a confirmed booking, guaranteed insurance coverage, pricing, or a business partnership without verified content.",
+      "Don't use gold as a large fill or let shadows turn every card into a floating tile."
+    ]
+  }
+}
