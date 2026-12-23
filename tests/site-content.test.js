@@ -4,6 +4,8 @@ import { DEFAULT_SITE_CONTENT, isValidSiteContent, normalizeSiteContent, publicV
 
 test('default public site content is valid', () => {
   assert.equal(isValidSiteContent(DEFAULT_SITE_CONTENT), true);
+  assert.deepEqual(DEFAULT_SITE_CONTENT.visuals.pages.home.layout, {});
+  assert.deepEqual(DEFAULT_SITE_CONTENT.visuals.pages.home.secondaryLayout, {});
 });
 
 test('site content requires every page and bounds its fields', () => {
@@ -14,6 +16,14 @@ test('site content requires every page and bounds its fields', () => {
   const oversizedCopy = structuredClone(DEFAULT_SITE_CONTENT);
   oversizedCopy.pages.home.body = 'x'.repeat(5001);
   assert.equal(isValidSiteContent(oversizedCopy), false);
+
+  const invalidVisualLayout = structuredClone(DEFAULT_SITE_CONTENT);
+  invalidVisualLayout.visuals.pages.home.layout.width = 'huge';
+  assert.equal(isValidSiteContent(invalidVisualLayout), false);
+
+  const invalidVisualPlacement = structuredClone(DEFAULT_SITE_CONTENT);
+  invalidVisualPlacement.visuals.pages.home.secondaryLayout.placement = 'unknown';
+  assert.equal(isValidSiteContent(invalidVisualPlacement), false);
 });
 
 test('legacy saved content receives current theme and page visual defaults', () => {
@@ -29,6 +39,13 @@ test('legacy saved content receives current theme and page visual defaults', () 
   assert.equal(normalized.pages.location.title, 'Konum ve Teslimat Noktaları');
   assert.equal(normalized.theme.accentColor, DEFAULT_SITE_CONTENT.theme.accentColor);
   assert.equal(normalized.visuals.pages.home.secondaryImage, '');
+  assert.deepEqual(normalized.visuals.pages.home.layout, {});
+  assert.deepEqual(normalized.visuals.pages.home.secondaryLayout, {});
+
+  const legacyImagePosition = structuredClone(DEFAULT_SITE_CONTENT);
+  delete legacyImagePosition.visuals.pages.home.layout;
+  legacyImagePosition.visuals.pages.home.position = 'top';
+  assert.equal(normalizeSiteContent(legacyImagePosition).visuals.pages.home.layout.position, 'top');
 });
 
 test('site content rejects invalid theme colors and unsafe image types', () => {

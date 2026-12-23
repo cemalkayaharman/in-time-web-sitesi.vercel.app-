@@ -32,12 +32,12 @@ export const DEFAULT_SITE_CONTENT = {
   visuals: {
     backgroundImage: '',
     pages: {
-      home: { image: '', secondaryImage: '', position: 'center' },
-      fleet: { image: '', secondaryImage: '', position: 'center' },
-      coverage: { image: '', secondaryImage: '', position: 'center' },
-      business: { image: '', secondaryImage: '', position: 'center' },
-      location: { image: '', secondaryImage: '', position: 'center' },
-      contact: { image: '', secondaryImage: '', position: 'center' }
+      home: { image: '', secondaryImage: '', position: 'center', layout: {}, secondaryLayout: {} },
+      fleet: { image: '', secondaryImage: '', position: 'center', layout: {}, secondaryLayout: {} },
+      coverage: { image: '', secondaryImage: '', position: 'center', layout: {}, secondaryLayout: {} },
+      business: { image: '', secondaryImage: '', position: 'center', layout: {}, secondaryLayout: {} },
+      location: { image: '', secondaryImage: '', position: 'center', layout: {}, secondaryLayout: {} },
+      contact: { image: '', secondaryImage: '', position: 'center', layout: {}, secondaryLayout: {} }
     }
   },
   pages: {
@@ -105,11 +105,40 @@ const BRAND_KEYS = [
 ];
 const PAGE_FIELD_KEYS = ['title', 'intro', 'sectionTitle', 'body', 'seoTitle', 'seoDescription', 'keywords'];
 const IMAGE_MAX_LENGTH = 260_000;
+const IMAGE_LAYOUT_OPTIONS = {
+  placement: ['hero', 'after-hero', 'after-intro', 'before-link-rail', 'after-link-rail', 'before-heading', 'after-heading', 'before-section', 'after-section', 'before-contact'],
+  width: ['full', 'wide', 'medium', 'compact'],
+  ratio: ['auto', '16:9', '4:3', '1:1', '3:4'],
+  fit: ['cover', 'contain'],
+  position: ['center', 'top', 'bottom', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right'],
+  frame: ['soft', 'none', 'strong', 'accent'],
+  radius: ['large', 'medium', 'small', 'none'],
+  alignment: ['center', 'left', 'right']
+};
+
+function isValidImageLayout(layout) {
+  return layout === undefined || Boolean(layout && typeof layout === 'object' && !Array.isArray(layout) &&
+    Object.entries(layout).every(([key, value]) => IMAGE_LAYOUT_OPTIONS[key]?.includes(value)));
+}
 
 export function normalizeSiteContent(value = {}) {
   const content = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const defaultPages = structuredClone(DEFAULT_SITE_CONTENT.pages);
   const defaultVisualPages = structuredClone(DEFAULT_SITE_CONTENT.visuals.pages);
+  const visuals = {
+    ...DEFAULT_SITE_CONTENT.visuals,
+    ...(content.visuals || {}),
+    pages: Object.fromEntries(PAGE_KEYS.map(key => {
+      const visual = content.visuals?.pages?.[key] || {};
+      const defaults = defaultVisualPages[key];
+      const layout = { ...defaults.layout, ...(visual.layout || {}) };
+      const secondaryLayout = { ...defaults.secondaryLayout, ...(visual.secondaryLayout || {}) };
+      if (!visual.layout?.position && ['center', 'top', 'bottom', 'left', 'right'].includes(visual.position)) {
+        layout.position = visual.position;
+      }
+      return [key, { ...defaults, ...visual, layout, secondaryLayout }];
+    }))
+  };
   const pages = Object.fromEntries(PAGE_KEYS.map(key => [
     key,
     { ...defaultPages[key], ...(content.pages?.[key] || {}) }
@@ -124,11 +153,7 @@ export function normalizeSiteContent(value = {}) {
     ...content,
     brand: { ...DEFAULT_SITE_CONTENT.brand, ...(content.brand || {}) },
     theme: { ...DEFAULT_SITE_CONTENT.theme, ...(content.theme || {}) },
-    visuals: {
-      ...DEFAULT_SITE_CONTENT.visuals,
-      ...(content.visuals || {}),
-      pages: { ...defaultVisualPages, ...(content.visuals?.pages || {}) }
-    },
+    visuals,
     deliveryLocations: Array.isArray(content.deliveryLocations)
       ? content.deliveryLocations
       : [...DEFAULT_SITE_CONTENT.deliveryLocations],
@@ -170,7 +195,8 @@ export function isValidSiteContent(value) {
       const visual = value.visuals.pages?.[key];
       return visual !== undefined && (!visual || typeof visual !== 'object' || Array.isArray(visual) ||
         !isValidImage(visual.image) || !isValidImage(visual.secondaryImage) ||
-        !['center', 'top', 'bottom', 'left', 'right'].includes(visual.position));
+        !['center', 'top', 'bottom', 'left', 'right'].includes(visual.position) ||
+        !isValidImageLayout(visual.layout) || !isValidImageLayout(visual.secondaryLayout));
     })) return false;
   }
   return PAGE_KEYS.every(pageKey => {

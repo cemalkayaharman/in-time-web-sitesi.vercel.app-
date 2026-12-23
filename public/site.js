@@ -125,57 +125,134 @@
     const accentColor = theme.accentColor || '#b63936';
     root.style.setProperty('--night', primaryColor);
     root.style.setProperty('--red', accentColor);
-    root.style.setProperty('--red-dark', `color-mix(in srgb, ${accentColor} 82%, #000)`);
+    root.style.setProperty('--red-dark', `color-mix(in srgb, ${accentColor} 82%, var(--ink))`);
     root.style.setProperty('--site-surface', theme.surfaceColor || '#f5f2ea');
     const themeColor = $('meta[name="theme-color"]');
     if (themeColor) themeColor.content = primaryColor;
   }
 
+  const IMAGE_LAYOUTS = {
+    widths: { full: '100%', wide: '85%', medium: '70%', compact: '55%' },
+    ratios: { '16:9': '16 / 9', '4:3': '4 / 3', '1:1': '1 / 1', '3:4': '3 / 4' },
+    frames: ['soft', 'none', 'strong', 'accent'],
+    radii: ['large', 'medium', 'small', 'none'],
+    positions: ['center', 'top', 'bottom', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right']
+  };
+  const IMAGE_SECTIONS = {
+    fleet: '.fleet-section',
+    coverage: '.coverage-detail',
+    business: '.business-copy',
+    location: '.location-layout',
+    contact: '.contact-layout'
+  };
+
+  function getImageLayout(layout, fallbackPosition = 'center', defaultPlacement = 'before-heading') {
+    return {
+      placement: layout?.placement || defaultPlacement,
+      width: IMAGE_LAYOUTS.widths[layout?.width] ? layout.width : 'full',
+      ratio: layout?.ratio === 'auto' || IMAGE_LAYOUTS.ratios[layout?.ratio] ? layout.ratio : 'auto',
+      fit: ['contain', 'cover'].includes(layout?.fit) ? layout.fit : 'contain',
+      position: IMAGE_LAYOUTS.positions.includes(layout?.position) ? layout.position : fallbackPosition,
+      frame: IMAGE_LAYOUTS.frames.includes(layout?.frame) ? layout.frame : 'soft',
+      radius: IMAGE_LAYOUTS.radii.includes(layout?.radius) ? layout.radius : 'large',
+      alignment: ['left', 'center', 'right'].includes(layout?.alignment) ? layout.alignment : 'center'
+    };
+  }
+
+  function applyImageLayout(figure, image, layout, isHero = false) {
+    const ratio = IMAGE_LAYOUTS.ratios[layout.ratio];
+    figure.classList.remove('frame-soft', 'frame-none', 'frame-strong', 'frame-accent', 'radius-large', 'radius-medium', 'radius-small', 'radius-none');
+    figure.classList.add(`frame-${layout.frame}`, `radius-${layout.radius}`);
+    figure.style.width = IMAGE_LAYOUTS.widths[layout.width];
+    figure.style.maxWidth = '100%';
+    figure.style.marginInlineStart = layout.alignment === 'left' ? '0' : 'auto';
+    figure.style.marginInlineEnd = layout.alignment === 'right' ? '0' : 'auto';
+    figure.style.justifySelf = layout.alignment === 'left' ? 'start' : layout.alignment === 'right' ? 'end' : 'center';
+    if (ratio) {
+      figure.style.aspectRatio = ratio;
+      if (isHero) figure.style.minHeight = '0';
+    } else {
+      figure.style.removeProperty('aspect-ratio');
+    }
+    image.style.objectFit = layout.fit;
+    image.style.objectPosition = layout.position;
+    if (ratio) image.style.height = '100%';
+    else image.style.removeProperty('height');
+  }
+
+  function insertAfter(target, element) {
+    if (target?.parentNode) target.parentNode.insertBefore(element, target.nextSibling);
+  }
+
+  function findVisualPlacement(page, placement) {
+    if (page === 'home') {
+      const targets = {
+        'after-hero': ['.home-hero', 'after'],
+        'after-intro': ['.route-intro', 'after'],
+        'after-link-rail': ['.link-rail', 'after'],
+        'before-contact': ['.home-contact-strip', 'before']
+      };
+      return targets[placement] || null;
+    }
+    const heading = page === 'business' ? '.business-hero' : '.page-heading';
+    const section = IMAGE_SECTIONS[page];
+    const contact = page === 'location' ? '.delivery-section' : page === 'contact' ? '.contact-layout' : '.page-cta';
+    const targets = {
+      'before-heading': [heading, 'before'],
+      'after-heading': [heading, 'after'],
+      'before-section': [section, 'before'],
+      'after-section': [section, 'after'],
+      'before-contact': [contact, 'before']
+    };
+    return targets[placement] || null;
+  }
+
+  function createManagedVisual(imageUrl, alt, layout, secondary = false) {
+    const figure = document.createElement('figure');
+    figure.className = `managed-page-visual shell${secondary ? ' managed-page-visual-secondary' : ''}`;
+    const image = document.createElement('img');
+    image.src = imageUrl;
+    image.alt = alt;
+    applyImageLayout(figure, image, layout);
+    figure.append(image);
+    return figure;
+  }
+
+  function placeManagedVisual(imageUrl, alt, layout, secondary = false) {
+    const targetInfo = findVisualPlacement(pageKey, layout.placement);
+    if (!targetInfo) return;
+    const [selector, direction] = targetInfo;
+    const target = $(selector);
+    const figure = createManagedVisual(imageUrl, alt, layout, secondary);
+    if (direction === 'after') insertAfter(target, figure);
+    else if (target?.parentNode) target.parentNode.insertBefore(figure, target);
+  }
+
   function applyPageVisual(content) {
     const visual = content.visuals?.pages?.[pageKey];
+    const legacyPosition = ['center', 'top', 'bottom', 'left', 'right'].includes(visual?.position) ? visual.position : 'center';
+    const mainLayout = getImageLayout(visual?.layout, legacyPosition, pageKey === 'home' ? 'hero' : 'before-heading');
+    const secondaryLayout = getImageLayout(visual?.secondaryLayout, legacyPosition, pageKey === 'home' ? 'after-intro' : 'before-section');
     const image = safeImageUrl(visual?.image);
-    const position = ['center', 'top', 'bottom', 'left', 'right'].includes(visual?.position) ? visual.position : 'center';
-    if (pageKey === 'home') {
-      const heroImage = safeImageUrl(content.visuals?.backgroundImage) || image;
-      const hero = $('[data-home-photo]');
-      if (hero && heroImage) {
-        hero.src = heroImage;
-        hero.style.objectPosition = position;
+    const mainImage = pageKey === 'home'
+      ? safeImageUrl(content.visuals?.backgroundImage) || image
+      : image;
+
+    if (pageKey === 'home' && mainImage && mainLayout.placement === 'hero') {
+      const heroImage = $('[data-home-photo]');
+      const scene = $('.home-scene');
+      if (heroImage && scene) {
+        heroImage.src = mainImage;
+        applyImageLayout(scene, heroImage, mainLayout, true);
       }
-    } else if (image) {
-      const target = $('.business-hero, .page-heading');
-      if (target?.parentNode) {
-        const figure = document.createElement('figure');
-        figure.className = 'managed-page-visual shell';
-        const img = document.createElement('img');
-        img.src = image;
-        img.alt = `${PAGE_LABELS[pageKey] || 'Sayfa'} üst görseli`;
-        img.style.objectPosition = position;
-        figure.append(img);
-        target.parentNode.insertBefore(figure, target);
-      }
+    } else if (mainImage) {
+      placeManagedVisual(mainImage, `${PAGE_LABELS[pageKey] || 'Sayfa'} ana görseli`, mainLayout);
     }
+
     const secondaryImage = safeImageUrl(visual?.secondaryImage);
-    if (!secondaryImage) return;
-    const figure = document.createElement('figure');
-    figure.className = 'managed-page-visual managed-page-visual-secondary shell';
-    const img = document.createElement('img');
-    img.src = secondaryImage;
-    img.alt = `${PAGE_LABELS[pageKey] || 'Sayfa'} içerik görseli`;
-    img.style.objectPosition = position;
-    figure.append(img);
-    const target = pageKey === 'home'
-      ? $('.link-rail')
-      : pageKey === 'fleet'
-        ? $('.fleet-section')
-        : pageKey === 'coverage'
-          ? $('.coverage-detail')
-          : pageKey === 'business'
-            ? $('.business-copy')
-            : pageKey === 'location'
-              ? $('.location-layout')
-              : $('.contact-layout');
-    if (target?.parentNode) target.parentNode.insertBefore(figure, target);
+    if (secondaryImage) {
+      placeManagedVisual(secondaryImage, `${PAGE_LABELS[pageKey] || 'Sayfa'} ikinci görseli`, secondaryLayout, true);
+    }
   }
 
   function setBodyText(container, value) {

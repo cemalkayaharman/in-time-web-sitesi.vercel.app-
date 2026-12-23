@@ -32,18 +32,51 @@
   const THEME_FIELDS = [
     ['theme.primaryColor', 'Ana koyu renk', false, false, 'color'],
     ['theme.accentColor', 'Vurgu rengi', false, false, 'color'],
-    ['theme.surfaceColor', 'Açık zemin rengi', false, false, 'color'],
-    ['visuals.backgroundImage', 'Tüm sayfaların arka plan görseli', false, false, 'image']
+    ['theme.surfaceColor', 'Açık zemin rengi', false, false, 'color']
   ];
-  const PAGE_VISUAL_FIELDS = Object.entries(PAGE_LABELS).flatMap(([key, title]) => [
-    [`visuals.pages.${key}.image`, `${title} sayfa görseli`, false, false, 'image'],
-    [`visuals.pages.${key}.secondaryImage`, `${title} içerik görseli`, false, false, 'image'],
-    [`visuals.pages.${key}.position`, 'Görsel kırpma konumu', false, false, 'position']
-  ]);
+  const LAYOUT_OPTIONS = {
+    width: [['full', 'Tam genişlik'], ['wide', 'Geniş'], ['medium', 'Orta'], ['compact', 'Dar']],
+    ratio: [['auto', 'Otomatik'], ['16:9', 'Yatay 16:9'], ['4:3', 'Yatay 4:3'], ['1:1', 'Kare'], ['3:4', 'Dikey 3:4']],
+    fit: [['contain', 'Görselin tamamını göster'], ['cover', 'Alanı doldur, kırp']],
+    position: [
+      ['center', 'Orta'], ['top', 'Üst'], ['bottom', 'Alt'], ['left', 'Sol'], ['right', 'Sağ'],
+      ['top left', 'Sol üst'], ['top right', 'Sağ üst'], ['bottom left', 'Sol alt'], ['bottom right', 'Sağ alt']
+    ],
+    frame: [['soft', 'İnce çerçeve'], ['none', 'Çerçevesiz'], ['strong', 'Belirgin çerçeve'], ['accent', 'Altın çerçeve']],
+    radius: [['large', 'Yuvarlak'], ['medium', 'Orta'], ['small', 'Hafif'], ['none', 'Köşesiz']],
+    alignment: [['center', 'Ortala'], ['left', 'Sola hizala'], ['right', 'Sağa hizala']]
+  };
+  const PAGE_VISUAL_GROUPS = Object.entries(PAGE_LABELS).map(([key, title]) => {
+    const mainPlacements = key === 'home'
+      ? [['hero', 'Ana görsel alanı'], ['after-hero', 'Ana bölümden sonra'], ['after-intro', 'Giriş bölümünden sonra']]
+      : [['before-heading', 'Başlığın üstünde'], ['after-heading', 'Başlığın altında'], ['before-section', 'İçerik bölümünün üstünde'], ['after-section', 'İçerik bölümünün altında'], ['before-contact', 'İletişim alanının üstünde']];
+    const secondaryPlacements = key === 'home'
+      ? [['after-intro', 'Giriş bölümünden sonra'], ['after-link-rail', 'Bağlantı alanının altında'], ['before-contact', 'İletişim alanının üstünde']]
+      : [['before-section', 'İçerik bölümünün üstünde'], ['after-heading', 'Başlığın altında'], ['after-section', 'İçerik bölümünün altında'], ['before-contact', 'İletişim alanının üstünde']];
+    const imageField = (path, label, layoutPath, placements, clearPaths = []) => [
+      path, label, false, false, 'image', { layoutPath, placements, clearPaths }
+    ];
+    const mainImagePath = key === 'home' ? 'visuals.backgroundImage' : `visuals.pages.${key}.image`;
+    const mainLayoutPath = `visuals.pages.${key}.layout`;
+    const secondaryLayoutPath = `visuals.pages.${key}.secondaryLayout`;
+    return {
+      title: `${title} Görselleri`,
+      fields: [
+        imageField(
+          mainImagePath,
+          `${title} ana görsel`,
+          mainLayoutPath,
+          mainPlacements,
+          key === 'home' ? ['visuals.pages.home.image'] : []
+        ),
+        imageField(`visuals.pages.${key}.secondaryImage`, `${title} ikinci görsel`, secondaryLayoutPath, secondaryPlacements)
+      ]
+    };
+  });
   const GROUPS = [
     { title: 'Marka ve İletişim', fields: BRAND_FIELDS },
     { title: 'Site Teması ve Genel Görünüm', fields: THEME_FIELDS },
-    { title: 'Sayfa Görselleri', fields: PAGE_VISUAL_FIELDS },
+    ...PAGE_VISUAL_GROUPS,
     ...Object.entries(PAGE_LABELS).map(([key, title]) => ({
       title,
       fields: PAGE_FIELDS.map(([field, label, multiline]) => [`pages.${key}.${field}`, label, multiline])
@@ -70,14 +103,14 @@
     target[last] = value.trim();
   }
 
-  function createField([path, labelText, multiline = false, , kind = 'text']) {
+  function createField([path, labelText, multiline = false, , kind = 'text', options]) {
     const wrapper = document.createElement(kind === 'image' ? 'div' : 'label');
     wrapper.className = 'block';
     const label = document.createElement(kind === 'image' ? 'label' : 'span');
     label.className = 'block text-xs font-bold text-slate-700 mb-1.5';
     label.textContent = labelText;
     if (kind === 'image') {
-      const current = getValue(path);
+      const current = getValue(path) || (path === 'visuals.backgroundImage' ? getValue('visuals.pages.home.image') : '');
       const preview = document.createElement('img');
       preview.className = 'mb-3 h-36 w-full rounded-xl border border-slate-200 bg-slate-50 object-contain';
       preview.alt = `${labelText} önizlemesi`;
@@ -109,6 +142,7 @@
       remove.textContent = 'Görseli kaldır';
       remove.addEventListener('click', () => {
         setValue(path, '');
+        options?.clearPaths?.forEach(clearPath => setValue(clearPath, ''));
         url.value = '';
         preview.removeAttribute('src');
         preview.hidden = true;
@@ -146,26 +180,36 @@
       controls.append(uploadButton, remove, file);
       label.htmlFor = url.id;
       wrapper.append(label, preview, url, controls);
+      if (options?.layoutPath) {
+        const layout = document.createElement('div');
+        layout.className = 'mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3';
+        const layoutFields = [
+          [`${options.layoutPath}.placement`, 'Sayfadaki yeri', false, false, 'select', options.placements],
+          [`${options.layoutPath}.width`, 'Genişlik', false, false, 'select', LAYOUT_OPTIONS.width],
+          [`${options.layoutPath}.ratio`, 'Görsel oranı', false, false, 'select', LAYOUT_OPTIONS.ratio],
+          [`${options.layoutPath}.fit`, 'Görseli alana sığdırma', false, false, 'select', LAYOUT_OPTIONS.fit],
+          [`${options.layoutPath}.position`, 'Kırpma konumu', false, false, 'select', LAYOUT_OPTIONS.position],
+          [`${options.layoutPath}.frame`, 'Çerçeve', false, false, 'select', LAYOUT_OPTIONS.frame],
+          [`${options.layoutPath}.radius`, 'Köşe görünümü', false, false, 'select', LAYOUT_OPTIONS.radius],
+          [`${options.layoutPath}.alignment`, 'Hizalama', false, false, 'select', LAYOUT_OPTIONS.alignment]
+        ];
+        layoutFields.forEach(field => layout.append(createField(field)));
+        wrapper.append(layout);
+      }
       return wrapper;
     }
 
-    const input = document.createElement(kind === 'position' ? 'select' : multiline ? 'textarea' : 'input');
+    const input = document.createElement(kind === 'select' ? 'select' : multiline ? 'textarea' : 'input');
     input.className = 'w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500';
     input.dataset.sitePath = path;
-    if (kind === 'position') {
-      input.replaceChildren(...[
-        ['center', 'Orta'],
-        ['top', 'Üst'],
-        ['bottom', 'Alt'],
-        ['left', 'Sol'],
-        ['right', 'Sağ']
-      ].map(([value, text]) => {
+    if (kind === 'select') {
+      input.replaceChildren(...(options || []).map(([value, text]) => {
         const option = document.createElement('option');
         option.value = value;
         option.textContent = text;
         return option;
       }));
-      input.value = getValue(path) || 'center';
+      input.value = getValue(path) || options?.[0]?.[0] || '';
     } else if (kind === 'color') {
       input.type = 'color';
       input.value = getValue(path) || '#141a21';
